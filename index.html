@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>So sánh ba cách triển khai PageRank trên Hadoop — Nhóm 2</title>
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reset.css" />
+  <link rel="stylesheet" href="vendor/reveal.js/dist/reveal.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+      <!-- ==================== 01 · TRANG BÌA ==================== -->
+      <section class="cover">
+        <div class="cover-top">
+          <span class="cover-brand">
+            <img src="assets/logos/hadoop.svg" alt="Apache Hadoop" class="logo" />
+            <span>Môn học Big Data · Nhóm 2</span>
+          </span>
+          <span class="pill pill-gray mono">email-eu-core-bench01</span>
+        </div>
+
+        <div class="cover-main">
+          <div>
+            <h1 class="cover-h1">So sánh ba cách triển khai<br />PageRank trên Hadoop</h1>
+            <p class="cover-lead">Thực nghiệm hiệu năng và kiểm chứng độ chính xác trên đồ thị email thực tế bằng Python Streaming, Java MapReduce và Apache Pig 0.18.0.</p>
+
+            <div class="cover-stack">
+              <span class="stack-chip"><img src="assets/logos/python.svg" alt="Python" class="logo sm" /> Python Streaming</span>
+              <span class="stack-chip"><img src="assets/logos/java.svg" alt="Java" class="logo sm" /> Java MapReduce</span>
+              <span class="stack-chip"><img src="assets/logos/pig.gif" alt="Apache Pig" class="logo-pig sm" /> Apache Pig 0.18.0</span>
+              <span class="stack-chip"><img src="assets/logos/docker.svg" alt="Docker" class="logo sm" /> Docker Hadoop 3.4.2</span>
+            </div>
+          </div>
+
+          <div class="cover-metrics">
+            <div class="cm-item">
+              <span class="cm-val">1.005 / 25.571</span>
+              <span class="cm-lbl">Nút và cạnh có hướng (Stanford SNAP)</span>
+            </div>
+            <div class="cm-item">
+              <span class="cm-val">8 Container</span>
+              <span class="cm-lbl">2 DataNode (repl=2) · 2 NodeManager</span>
+            </div>
+            <div class="cm-item">
+              <span class="cm-val">2 vòng · d = 0,85</span>
+              <span class="cm-lbl">2 reducer theo nút · sai số &lt; 6×10⁻¹⁸</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cover-bottom">
+          <div>
+            <div class="cover-group-label">Thành viên nhóm 2</div>
+            <div class="cover-names">Nguyễn Thanh Bình &nbsp;·&nbsp; Hà Quốc Việt &nbsp;·&nbsp; Nguyễn Huy Quang</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="cover-group-label">Giảng viên hướng dẫn</div>
+            <div class="cover-names">Phan Duy Hùng</div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 1 — Nguyễn Thanh Bình | 0:30]
+- Chào thầy Phan Duy Hùng và các bạn. Em là Nguyễn Thanh Bình, đại diện Nhóm 2 gồm Bình, Hà Quốc Việt và Nguyễn Huy Quang.
+- Hôm nay nhóm trình bày bài thực hành Big Data: so sánh ba cách triển khai PageRank trên cụm Hadoop 3.4.2 bằng Python Streaming, Java MapReduce và Apache Pig 0.18.0.
+        </aside>
+      </section>
+
+      <!-- ==================== 02 · ĐẶT VẤN ĐỀ & ĐỒ THỊ ==================== -->
+      <section>
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">01 / Đặt vấn đề &amp; Dữ liệu</span>
+            <h2 class="title">Câu hỏi thực nghiệm &amp; Đồ thị email-Eu-core</h2>
+          </div>
+          <div class="hd-right">
+            <a href="https://snap.stanford.edu/data/email-Eu-core.html" target="_blank" rel="noreferrer" class="pill pill-gray">Stanford SNAP</a>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-52-48" style="flex: 1;">
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="hero-quote">
+                <h3>“Cùng một đồ thị, ba cách triển khai mất bao lâu?”</h3>
+                <p>Cố định dữ liệu, cụm Hadoop 3.4.2 và tham số PageRank; chỉ thay đổi công cụ lập trình trên MapReduce.</p>
+              </div>
+
+              <div class="metric-row">
+                <div class="metric-box">
+                  <div class="metric-val">1.005</div>
+                  <div class="metric-lbl">Nút thành viên</div>
+                  <div class="metric-sub">137 nút không có cạnh ra</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val">25.571</div>
+                  <div class="metric-lbl">Cạnh có hướng</div>
+                  <div class="metric-sub">Mỗi cạnh ≥ 1 email u → v</div>
+                </div>
+                <div class="metric-box">
+                  <div class="metric-val">192,7 KB</div>
+                  <div class="metric-lbl">Tệp cạnh HDFS</div>
+                  <div class="metric-sub">192.698 byte · nhân bản 2</div>
+                </div>
+              </div>
+
+              <div class="panel" style="flex: 1; justify-content: center;">
+                <h3 style="font-size: 16.5px;">Mục tiêu thực nghiệm</h3>
+                <p style="font-size: 15px;">Đo thời gian thực thi 2 vòng trên YARN (<span class="code-chip">MapReduceSeconds</span>), so sánh với tổng lệnh client và kiểm chứng độ khớp thứ hạng trên toàn bộ 1.005 nút.</p>
+              </div>
+            </div>
+
+            <!-- Clean 2D Editorial Network Graph -->
+            <div class="graph-2d-card">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 14px; font-weight: 700; color: var(--ink);">Cấu trúc mạng email-Eu-core</span>
+                <div style="display: flex; gap: 10px; font-size: 11.5px; color: var(--ink-3); font-weight: 600;">
+                  <span><span style="color:#ea580c;">●</span> Top Hub</span>
+                  <span><span style="color:#2563eb;">●</span> Nút có cạnh ra</span>
+                  <span><span style="color:#f59e0b;">●</span> 137 nút cụt</span>
+                </div>
+              </div>
+
+              <svg viewBox="0 0 460 350" style="width: 100%; flex: 1; display: block;">
+                <!-- Subtle radial guides -->
+                <circle cx="230" cy="175" r="142" fill="none" stroke="#e4e7ec" stroke-dasharray="4 4"/>
+                <circle cx="230" cy="175" r="88" fill="none" stroke="#edf0f4"/>
+                <!-- Edges -->
+                <g stroke="#cbd5e1" stroke-width="1.2" opacity="0.8">
+                  <line x1="230" y1="175" x2="148" y2="112"/><line x1="230" y1="175" x2="318" y2="122"/>
+                  <line x1="230" y1="175" x2="164" y2="244"/><line x1="230" y1="175" x2="306" y2="238"/>
+                  <line x1="148" y1="112" x2="318" y2="122"/><line x1="164" y1="244" x2="306" y2="238"/>
+                  <line x1="148" y1="112" x2="86" y2="82"/><line x1="148" y1="112" x2="72" y2="165"/>
+                  <line x1="318" y1="122" x2="384" y2="86"/><line x1="318" y1="122" x2="392" y2="176"/>
+                  <line x1="164" y1="244" x2="96" y2="286"/><line x1="306" y1="238" x2="378" y2="282"/>
+                  <line x1="230" y1="175" x2="226" y2="48"/><line x1="230" y1="175" x2="234" y2="306"/>
+                  <line x1="148" y1="112" x2="164" y2="244"/><line x1="318" y1="122" x2="306" y2="238"/>
+                  <line x1="72" y1="165" x2="96" y2="286"/><line x1="392" y1="176" x2="378" y2="282"/>
+                </g>
+                <!-- Dangling nodes on rim -->
+                <g fill="#f59e0b" stroke="#ffffff" stroke-width="2">
+                  <circle cx="86" cy="82" r="8"/><circle cx="226" cy="48" r="8"/>
+                  <circle cx="384" cy="86" r="8"/><circle cx="378" cy="282" r="8"/>
+                  <circle cx="96" cy="286" r="8"/><circle cx="234" cy="306" r="8"/>
+                </g>
+                <!-- Regular nodes -->
+                <g fill="#2563eb" stroke="#ffffff" stroke-width="2">
+                  <circle cx="72" cy="165" r="9"/><circle cx="392" cy="176" r="9"/>
+                  <circle cx="148" cy="112" r="14"/><circle cx="318" cy="122" r="14"/>
+                  <circle cx="164" cy="244" r="13"/><circle cx="306" cy="238" r="13"/>
+                </g>
+                <!-- Central Top Hub 160 -->
+                <circle cx="230" cy="175" r="24" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+                <circle cx="230" cy="175" r="18" fill="#ea580c"/>
+                <text x="230" y="180" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="800" fill="#ffffff">160</text>
+                <text x="148" y="116" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffffff">62</text>
+                <text x="318" y="126" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffffff">86</text>
+                <text x="164" y="248" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffffff">5</text>
+                <text x="306" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#ffffff">107</text>
+              </svg>
+
+              <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--hairline); padding-top: 8px;">
+                <span>Đồ thị có hướng từ tổ chức nghiên cứu châu Âu</span>
+                <span class="mono">email-Eu-core.txt</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 1 — Nguyễn Thanh Bình | 0:45]
+- Mở đầu bằng câu hỏi: “Cùng một đồ thị, ba cách triển khai mất bao lâu?”.
+- Dữ liệu thật Stanford SNAP email-Eu-core gồm 1.005 nút, 25.571 cạnh có hướng và 137 nút cụt không gửi email đi (tệp 192.698 byte trên HDFS).
+- Mục tiêu song song: so sánh thời gian thực thi 2 vòng trên YARN và kiểm chứng độ khớp thứ hạng trên cả 1.005 nút.
+        </aside>
+      </section>
+
+      <!-- ==================== 03 · LÝ THUYẾT PAGERANK (SOLE 3D CENTERPIECE) ==================== -->
+      <section id="slide-theory">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">02 / Cơ sở lý thuyết</span>
+            <h2 class="title">Công thức PageRank &amp; Xử lý 137 nút cụt</h2>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-52-48" style="flex: 1;">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="eq-box">
+                <div class="math-eq" aria-label="Công thức PageRank">
+                  <span><strong>PR</strong><sub>t+1</sub>(v) =</span>
+                  <span class="mt mt-j"><span class="frac"><span class="n">1 − d</span><span class="d">N</span></span></span>
+                  <span>+</span>
+                  <span class="mt mt-d"><span>d·</span><span class="frac"><span class="n">D<sub>t</sub></span><span class="d">N</span></span></span>
+                  <span>+</span>
+                  <span class="mt mt-l">
+                    <span>d</span>
+                    <span class="sum-w"><span class="sum-s">∑</span><span class="sum-b">u∈In(v)</span></span>
+                    <span class="frac"><span class="n">PR<sub>t</sub>(u)</span><span class="d">out(u)</span></span>
+                  </span>
+                </div>
+              </div>
+
+              <div class="point-list">
+                <div class="point-item">
+                  <span class="point-idx" style="background: var(--python-bg); color: var(--python);">01</span>
+                  <div>
+                    <h3 style="font-size: 16px; margin-bottom: 3px;">Hệ số suy giảm d = 0,85</h3>
+                    <p style="font-size: 14.5px;">85% đi theo cạnh ra, 15% nhảy ngẫu nhiên đều tới mọi nút trong <strong>N = 1.005</strong>.</p>
+                  </div>
+                </div>
+
+                <div class="point-item">
+                  <span class="point-idx" style="background: var(--java-bg); color: var(--java);">02</span>
+                  <div>
+                    <h3 style="font-size: 16px; margin-bottom: 3px;">Khởi tạo đồng đều</h3>
+                    <p style="font-size: 14.5px;">Tại vòng 0: <span class="code-chip">PR₀(v) = 1/1.005</span>, lặp đồng bộ 2 vòng để cập nhật thứ hạng.</p>
+                  </div>
+                </div>
+
+                <div class="point-item">
+                  <span class="point-idx" style="background: var(--amber-bg); color: var(--amber-fg);">03</span>
+                  <div>
+                    <h3 style="font-size: 16px; margin-bottom: 3px;">Phân phối đều 137 nút cụt (D<sub>t</sub>)</h3>
+                    <p style="font-size: 14.5px;">Gom tổng điểm <span class="code-chip">D<sub>t</sub></span> của các nút không có cạnh ra và chia đều <span class="code-chip">d·D<sub>t</sub>/N</span> về toàn mạng để bảo toàn <strong>∑ PR = 1</strong>.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sole 3D Centerpiece -->
+            <div class="stage-3d" id="scene-pr-sim">
+              <div class="hud-bar top">
+                <span class="hud-tag">Mô phỏng dòng chảy PageRank (3D)</span>
+                <span class="hud-tag" id="sim-iter-badge" style="color: #4ade80;">Vòng t = 0 · PR₀ = 1/N</span>
+              </div>
+              <div class="hud-bar bot">
+                <div style="display: flex; gap: 6px; pointer-events: auto;">
+                  <button class="hud-btn primary" id="btn-sim-step">Chạy 1 vòng</button>
+                  <button class="hud-btn" id="btn-sim-dangling">Phát sóng nút cụt</button>
+                  <button class="hud-btn" id="btn-sim-reset">Đặt lại</button>
+                </div>
+                <span class="hud-tag">Kéo để xoay</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 1 — Nguyễn Thanh Bình | 0:50]
+- Công thức PageRank có 3 thành phần: nhảy ngẫu nhiên với d = 0,85, đóng góp theo cạnh đến và phân phối đều tổng hạng D_t của 137 nút cụt.
+- Bên phải là mô phỏng 3D duy nhất trong bài: hạt xanh lá chảy dọc cạnh, bấm "Chạy 1 vòng" để thấy Hub A lớn lên và sóng vàng từ nút cụt chia đều điểm về toàn đồ thị để giữ ∑PR = 1.
+        </aside>
+      </section>
+
+      <!-- ==================== 04 · MỘT VÒNG PAGERANK TRÊN MAPREDUCE ==================== -->
+      <section id="slide-mr-flow">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">03 / Thuật toán phân tán</span>
+            <h2 class="title">Một vòng PageRank trên MapReduce</h2>
+          </div>
+          <div class="hd-right">
+            <button class="btn primary" id="btn-mr-run">Chạy luồng dữ liệu</button>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="panel" style="padding: 14px 18px;">
+            <svg viewBox="0 0 1140 226" style="width: 100%; height: 220px; display: block;">
+              <defs>
+                <marker id="ar-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#94a3b8"/></marker>
+                <marker id="ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
+                <marker id="ar-t" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0f766e"/></marker>
+                <marker id="ar-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f59e0b"/></marker>
+              </defs>
+
+              <!-- Exact Edge-to-Edge Wires (Dots ONLY travel on these paths & fade BEFORE touching boxes) -->
+              <path id="wire-in-map"    d="M 164 102 L 266 102" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
+              <path id="wire-map-shuf-s" d="M 454 78 L 548 78" fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#ar-b)"/>
+              <path id="wire-map-shuf-c" d="M 454 126 L 548 126" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar-t)"/>
+              <path id="wire-shuf-red"   d="M 722 102 L 806 102" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
+              <path id="wire-red-out"    d="M 994 102 L 1038 102" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-t)"/>
+              <path id="wire-dang-loop"  d="M 900 172 L 900 202 L 360 202 L 360 174" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar-a)"/>
+
+              <text x="630" y="219" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b54708">Vòng phản hồi DanglingMass (137 nút cụt) chuyển sang vòng kế tiếp</text>
+
+              <!-- Boxes -->
+              <rect x="10" y="42" width="152" height="120" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+              <text x="86" y="74" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b1220">HDFS Input</text>
+              <text x="86" y="98" text-anchor="middle" font-size="11.5" fill="#667085">1.005 nút</text>
+              <text x="86" y="122" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#344054">node rank links</text>
+
+              <rect class="mr-node" data-box="map" x="272" y="34" width="180" height="136" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="2.4"/>
+              <text x="362" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">1. Map</text>
+              <text x="362" y="88" text-anchor="middle" font-size="11.5" fill="#2563eb">Phát S (cấu trúc)</text>
+              <text x="362" y="109" text-anchor="middle" font-size="11.5" fill="#15803d">Chia C = rank / out</text>
+              <text x="362" y="144" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#344054">26.576 records</text>
+
+              <rect class="mr-node" data-box="shuffle" x="554" y="34" width="166" height="136" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+              <text x="637" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">2. Shuffle</text>
+              <text x="637" y="88" text-anchor="middle" font-size="11.5" fill="#344054">Gom theo khóa node</text>
+              <text x="637" y="109" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#667085">hash(node) % 2</text>
+              <text x="637" y="144" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#344054">~860 KB/vòng</text>
+
+              <rect class="mr-node" data-box="reduce" x="812" y="34" width="180" height="136" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+              <text x="902" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">3. Two Reducers</text>
+              <text x="902" y="88" text-anchor="middle" font-size="11.5" fill="#344054">Cộng inbound = ∑ C</text>
+              <text x="902" y="109" text-anchor="middle" font-size="11.5" fill="#344054">Cộng base + d·D/N</text>
+              <rect class="mr-node" data-box="dangling" x="828" y="126" width="148" height="28" rx="6" fill="#fffaeb" stroke="#f59e0b" stroke-width="1.5"/>
+              <text x="902" y="144" text-anchor="middle" font-size="11" font-weight="700" fill="#b54708">4. DanglingMass</text>
+
+              <rect x="1044" y="48" width="88" height="108" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="1088" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">HDFS</text>
+              <text x="1088" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#0f766e">iter-001</text>
+              <text x="1088" y="132" text-anchor="middle" font-size="10.5" fill="#344054">1.005 nút</text>
+
+              <!-- Wire-Only Animated Dots (opacity starts 0, vanishes before entering box) -->
+              <circle id="mr-dot-1" cx="164" cy="102" r="5.5" fill="#0b1220" opacity="0"/>
+              <circle id="mr-dot-2" cx="454" cy="78"  r="5.5" fill="#2563eb" opacity="0"/>
+              <circle id="mr-dot-3" cx="454" cy="126" r="5.5" fill="#16a34a" opacity="0"/>
+              <circle id="mr-dot-4" cx="722" cy="102" r="5.5" fill="#ea580c" opacity="0"/>
+              <circle id="mr-dot-5" cx="994" cy="102" r="5.5" fill="#0f766e" opacity="0"/>
+              <circle id="mr-dot-6" cx="900" cy="172" r="5.5" fill="#f59e0b" opacity="0"/>
+            </svg>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; gap: 8px;">
+              <button class="btn active" data-mr-stage="map">1. Map</button>
+              <button class="btn" data-mr-stage="shuffle">2. Shuffle &amp; Sort</button>
+              <button class="btn" data-mr-stage="reduce">3. Reduce</button>
+              <button class="btn" data-mr-stage="dangling">4. DanglingMass</button>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <span class="pill pill-py"><img src="assets/logos/python.svg" alt="" class="logo sm" /> Python</span>
+              <span class="pill pill-java"><img src="assets/logos/java.svg" alt="" class="logo sm" /> Java</span>
+              <span class="pill pill-pig"><img src="assets/logos/pig.gif" alt="" class="logo-pig sm" /> Pig</span>
+            </div>
+          </div>
+
+          <div class="panel" style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 18px; align-items: center;">
+            <div>
+              <h3 id="mr-title" style="font-size: 17px; margin-bottom: 5px;"></h3>
+              <p id="mr-desc" style="font-size: 14.5px;"></p>
+            </div>
+            <div class="app-win" style="box-shadow: none;">
+              <div class="wt-body" style="padding: 10px 13px; font-size: 11.8px; line-height: 1.48;" id="mr-code"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 1 — Nguyễn Thanh Bình | 0:45]
+- Cả ba công nghệ triển khai cùng một vòng tính gồm 3 thao tác chính: Map phát cấu trúc S và chia hạng C (26.576 bản ghi/vòng), Shuffle gom theo khóa node về 2 reducer, Reduce cộng đóng góp đến rồi cộng phần chia đều từ 137 nút cụt.
+- Sự khác biệt lớn nhất nằm ở bước 4: Python & Java dùng Counter (1 job/vòng), còn Pig tách thêm 1 job GROUP ALL.
+        </aside>
+      </section>
+
+      <!-- ==================== 05 · DOCKER DESKTOP & SETUP CỤM HADOOP ==================== -->
+      <section id="slide-docker">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">04 / Hạ tầng &amp; Setup</span>
+            <h2 class="title">Cụm Hadoop 3.4.2 trên Docker Desktop</h2>
+          </div>
+          <div class="hd-right">
+            <span class="pill pill-gray"><img src="assets/logos/docker.svg" alt="Docker" class="logo sm" /> compose.yaml · 8 container</span>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-55-45" style="flex: 1; min-height: 0;">
+            <!-- Authentic Docker Desktop Window -->
+            <div class="app-win">
+              <div class="win-bar">
+                <div class="win-left">
+                  <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
+                  <img src="assets/logos/docker.svg" alt="Docker" class="logo sm" />
+                  <span style="font-size: 12.5px; font-weight: 700; color: #f8fafc;">Docker Desktop — pagerank-bigdata</span>
+                </div>
+                <span class="mono" style="font-size: 11px; color: #4ade80;">8 / 8 Running</span>
+              </div>
+
+              <div class="docker-layout">
+                <div class="docker-side">
+                  <button class="ds-item active" data-dk-filter="all"><span>Tất cả</span><span class="mono">8</span></button>
+                  <button class="ds-item" data-dk-filter="hdfs"><span>HDFS</span><span class="mono">4</span></button>
+                  <button class="ds-item" data-dk-filter="yarn"><span>YARN</span><span class="mono">5</span></button>
+                  <div style="margin-top: auto; padding: 8px; border-radius: 7px; background: #111827; font-family: var(--mono); font-size: 10.5px; color: #94a3b8; line-height: 1.5;">
+                    <div style="color:#f8fafc;font-weight:700;margin-bottom:3px;">hadoop.env</div>
+                    repl = 2<br/>
+                    NM = 1280 MB<br/>
+                    Task = 512 MB<br/>
+                    vmem = false
+                  </div>
+                </div>
+
+                <div class="docker-list">
+                  <button class="dk-row" data-dk="namenode"><span class="dk-dot"></span><span class="dk-name">namenode</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">:19870</span></button>
+                  <button class="dk-row" data-dk="datanode1"><span class="dk-dot"></span><span class="dk-name">datanode1</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">replica #1</span></button>
+                  <button class="dk-row" data-dk="datanode2"><span class="dk-dot"></span><span class="dk-name">datanode2</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">replica #2</span></button>
+                  <button class="dk-row selected" data-dk="resourcemanager"><span class="dk-dot"></span><span class="dk-name">resourcemanager</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">:18088</span></button>
+                  <button class="dk-row" data-dk="nodemanager1"><span class="dk-dot"></span><span class="dk-name">nodemanager1</span><span class="dk-img">pagerank-worker:3.4.2</span><span class="dk-port">1280M·2vC</span></button>
+                  <button class="dk-row" data-dk="nodemanager2"><span class="dk-dot"></span><span class="dk-name">nodemanager2</span><span class="dk-img">pagerank-worker:3.4.2</span><span class="dk-port">1280M·2vC</span></button>
+                  <button class="dk-row" data-dk="historyserver"><span class="dk-dot"></span><span class="dk-name">historyserver</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">:19888</span></button>
+                  <button class="dk-row" data-dk="client"><span class="dk-dot"></span><span class="dk-name">client</span><span class="dk-img">pagerank-client:3.4.2</span><span class="dk-port">/work:ro</span></button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Container Inspector + RAM Bar + Quick Setup Command -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="panel" style="flex: 1;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <h3 id="dk-insp-name" class="mono" style="font-size: 21px;">resourcemanager</h3>
+                  <span class="pill pill-py" id="dk-insp-role">YARN Master</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 13px; background: var(--canvas); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--hairline);">
+                  <span style="color: var(--ink-3); font-weight: 600;">Image</span><span class="mono" id="dk-insp-img" style="font-weight: 600;"></span>
+                  <span style="color: var(--ink-3); font-weight: 600;">Cổng</span><span class="mono" id="dk-insp-port" style="font-weight: 600;"></span>
+                  <span style="color: var(--ink-3); font-weight: 600;">Tài nguyên</span><span class="mono" id="dk-insp-mem" style="font-weight: 600;"></span>
+                </div>
+                <p id="dk-insp-note" style="font-size: 14px;"></p>
+              </div>
+
+              <div class="panel" style="gap: 8px; padding: 14px 16px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
+                  <span>Phân bổ RAM mỗi NodeManager (1.280 MB)</span>
+                  <span class="mono" style="color: var(--ink-3);">Toàn cụm: 2.560 MB · 4 vC</span>
+                </div>
+                <div class="ram-track">
+                  <div class="ram-part" style="width: 40%; background: var(--python);">AM / Map · 512M</div>
+                  <div class="ram-part" style="width: 40%; background: var(--java);">Reduce · 512M</div>
+                  <div class="ram-part" style="width: 20%; background: #94a3b8;">256M</div>
+                </div>
+                <div class="mono" style="font-size: 11.5px; color: var(--ink-3);">
+                  PS&gt; docker compose up -d --build --wait
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 1 — Nguyễn Thanh Bình | 0:50]
+- Cụm Hadoop 3.4.2 dựng bằng Docker Compose trên một máy Windows với đúng 8 container: NameNode, 2 DataNode (nhân bản 2), ResourceManager, 2 NodeManager (mỗi node 1.280 MB RAM, 2 vCore, cài sẵn Python 3), HistoryServer và container client.
+- Có thể bấm trực tiếp từng dòng trong cửa sổ Docker Desktop để xem thông số thật từ `compose.yaml` và `hadoop.env`. Tiếp theo, mời bạn Hà Quốc Việt trình bày phần Demo HDFS, mã nguồn và chạy benchmark.
+        </aside>
+      </section>
+
+      <!-- ==================== 06 · DEMO HDFS (WINDOWS TERMINAL + NAMENODE UI) ==================== -->
+      <section id="slide-hdfs">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">05 / Demo tái hiện · Bước 1</span>
+            <h2 class="title">Dữ liệu đã vào HDFS</h2>
+          </div>
+          <div class="hd-right">
+            <span class="replay-pill">Tái hiện từ lượt chạy đã ghi</span>
+            <button class="btn" data-demo-play>Tự chạy demo</button>
+            <button class="btn" data-demo-replay>Phát lại</button>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-52-48" style="flex: 1; min-height: 0;">
+            <!-- Left: Windows Terminal -->
+            <div class="app-win">
+              <div class="win-bar">
+                <div class="win-left">
+                  <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
+                  <span class="win-tab"><img src="assets/logos/powershell.svg" alt="PowerShell" class="logo sm" /> Windows PowerShell</span>
+                </div>
+                <span class="mono" style="font-size: 11px; color: #94a3b8;">PageRank-BigData</span>
+              </div>
+              <div class="wt-body" style="font-size: 12.2px;">
+                <div class="wt-line wt-d"># Kiểm tra tệp đồ thị email-Eu-core đã nạp lên HDFS</div>
+
+                <div class="fragment" data-hdfs-step="1" style="margin-top: 10px;">
+                  <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c" id="cmd-hdfs-ls">docker compose exec -T client hdfs dfs -ls /data/pagerank/snap/email-Eu-core.txt</span></div>
+                  <div class="wt-line wt-hl">-rw-r--r--   <span class="wt-ok">2</span> hadoop supergroup   <span class="wt-w">192698</span> 2026-12-21 14:48 /data/pagerank/snap/email-Eu-core.txt</div>
+                </div>
+
+                <div class="fragment" data-hdfs-step="2" style="margin-top: 14px;">
+                  <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c" id="cmd-hdfs-fsck">docker compose exec -T client hdfs fsck /data/pagerank/snap/email-Eu-core.txt -files -blocks -locations</span></div>
+                  <div class="wt-line wt-d">Connecting to namenode via http://namenode:9870/fsck</div>
+                  <div class="wt-line">/data/pagerank/snap/email-Eu-core.txt 192698 bytes, 1 block(s): <span class="wt-ok">OK</span></div>
+                  <div class="wt-line wt-hl-ok">0. blk_1073741825 len=192698 <span class="wt-ok">Live_repl=2</span> [datanode1, datanode2]</div>
+                  <div class="wt-line"><span class="wt-ok">Status: HEALTHY</span> · Total blocks: 1</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Modernized HDFS NameNode Web UI + Wire-Only Replication Diagram -->
+            <div class="app-win light">
+              <div class="win-bar">
+                <div class="win-left">
+                  <img src="assets/logos/hadoop.svg" alt="Hadoop" class="logo sm" />
+                  <span style="font-size: 12.5px; font-weight: 800;">HDFS NameNode Overview</span>
+                </div>
+                <span class="win-url">localhost:19870</span>
+              </div>
+
+              <div class="hdfs-ui-grid">
+                <div class="hui-stat"><div class="hui-v">192.698 B</div><div class="hui-k">Dung lượng tệp</div></div>
+                <div class="hui-stat"><div class="hui-v">1 Block</div><div class="hui-k">Tổng số block</div></div>
+                <div class="hui-stat"><div class="hui-v" style="color: var(--hdfs);">2 Live</div><div class="hui-k">DataNodes hoạt động</div></div>
+              </div>
+
+              <div style="padding: 4px 14px 8px 14px; display: flex; align-items: center; justify-content: space-between;">
+                <span class="mono" style="font-size: 11.5px; color: var(--ink-2);">/data/pagerank/snap/email-Eu-core.txt</span>
+                <span class="pill pill-gray" id="hui-status">Đang chờ kiểm tra</span>
+              </div>
+
+              <!-- Wire-Only SVG Diagram (Zero text overlap!) -->
+              <div style="padding: 8px 14px 14px 14px; flex: 1; display: flex; align-items: center;">
+                <svg viewBox="0 0 490 200" style="width: 100%; height: 190px; display: block;">
+                  <defs>
+                    <marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0f766e"/></marker>
+                  </defs>
+
+                  <!-- Exact Edge-to-Edge Wires -->
+                  <path id="hdfs-wire-1"  d="M 118 100 L 178 100" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ha)"/>
+                  <path id="hdfs-wire-2a" d="M 294 86 C 328 86, 332 52, 354 52" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ha)"/>
+                  <path id="hdfs-wire-2b" d="M 294 114 C 328 114, 332 148, 354 148" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ha)"/>
+
+                  <!-- Nodes -->
+                  <rect id="h-box-ps" x="6" y="68" width="110" height="64" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="61" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">PowerShell</text>
+                  <text x="61" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#667085">client exec</text>
+
+                  <rect id="h-box-nn" x="184" y="68" width="108" height="64" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="238" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">NameNode</text>
+                  <text x="238" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#667085">:8020</text>
+
+                  <rect id="h-box-dn1" x="360" y="22" width="124" height="60" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="422" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">datanode1</text>
+                  <text x="422" y="66" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#0f766e">Replica #1</text>
+
+                  <rect id="h-box-dn2" x="360" y="118" width="124" height="60" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="422" y="144" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">datanode2</text>
+                  <text x="422" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#0f766e">Replica #2</text>
+
+                  <!-- Wire-Only Dots (Fade out cleanly before entering box) -->
+                  <circle id="hdfs-dot-1" cx="118" cy="100" r="5" fill="#2563eb" opacity="0"/>
+                  <circle id="hdfs-dot-2" cx="294" cy="86"  r="5" fill="#0f766e" opacity="0"/>
+                  <circle id="hdfs-dot-3" cx="294" cy="114" r="5" fill="#0f766e" opacity="0"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 2 — Hà Quốc Việt | 0:50]
+- Lưu ý ngay đầu demo: toàn bộ phần terminal và giao diện HDFS/YARN sau đây tái hiện nguyên trạng lượt chạy đã hoàn tất `email-eu-core-bench01`.
+- [Bấm 1] Lệnh `hdfs dfs -ls` xác nhận tệp 192.698 byte và hệ số nhân bản 2.
+- [Bấm 2] Lệnh `hdfs fsck` xác nhận 1 block duy nhất với `Live_repl=2` sao lưu khỏe mạnh trên cả `datanode1` và `datanode2`.
+        </aside>
+      </section>
+
+      <!-- ==================== 07 · VS CODE + YARN DAG 3 CÔNG NGHỆ ==================== -->
+      <section>
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">06 / So sánh triển khai</span>
+            <h2 class="title">Mã nguồn thật &amp; Kế hoạch DAG trên YARN</h2>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-55-45" style="flex: 1; min-height: 0;">
+            <!-- Authentic VS Code Window -->
+            <div class="app-win">
+              <div class="win-bar">
+                <div class="win-left">
+                  <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
+                  <span class="mono" style="font-size: 11.5px; color: #94a3b8;" id="vsc-meta"></span>
+                </div>
+                <span style="font-size: 11px; color: #fbbf24; font-weight: 700;">Dòng vàng: gom DanglingMass</span>
+              </div>
+
+              <div class="vsc-tabs">
+                <button class="vsc-tab active" data-tech="python"><img src="assets/logos/python.svg" alt="" class="logo sm" /> mapper + reducer.py</button>
+                <button class="vsc-tab" data-tech="java"><img src="assets/logos/java.svg" alt="" class="logo sm" /> PageRank.java</button>
+                <button class="vsc-tab" data-tech="pig"><img src="assets/logos/pig.gif" alt="" class="logo-pig sm" /> iterate.pig</button>
+              </div>
+
+              <div class="vsc-code" id="vsc-code"></div>
+            </div>
+
+            <!-- Right: Vector DAG + 3 Concise Takeaways -->
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="panel" style="padding: 14px 16px;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span style="font-size: 14.5px; font-weight: 800;">Kế hoạch job YARN (2 vòng)</span>
+                  <span class="pill pill-py" id="vsc-badge"></span>
+                </div>
+                <div id="vsc-dag"></div>
+              </div>
+
+              <div class="panel" style="flex: 1; justify-content: center;">
+                <h3 style="font-size: 16px;">Đặc điểm triển khai</h3>
+                <ul id="vsc-points" style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px;"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 2 — Hà Quốc Việt | 1:00]
+- Bấm trực tiếp 3 tab trong cửa sổ VS Code để đối chiếu mã nguồn thật.
+- Python (44 dòng) và Java (90 dòng) đều gom `DanglingMass` bằng Hadoop Counter ngay trong reducer → chỉ cần 1 job/vòng (tổng 2 job).
+- Apache Pig ngắn gọn nhất (21 dòng), nhưng lệnh `GROUP dangling ALL` buộc sinh thêm 1 job tổng hợp riêng (1 reducer) ở mỗi vòng → tổng 4 job YARN nối tiếp.
+        </aside>
+      </section>
+
+      <!-- ==================== 08 · DEMO CHẠY JOB (WINDOWS TERMINAL + YARN WEB UI + GANTT) ==================== -->
+      <section id="slide-yarn">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">07 / Demo tái hiện · Bước 2</span>
+            <h2 class="title">Chạy benchmark: PowerShell &amp; YARN</h2>
+          </div>
+          <div class="hd-right">
+            <span class="replay-pill">Tái hiện từ lượt chạy đã ghi</span>
+            <button class="btn" data-open-log="java">Xem log thật</button>
+            <button class="btn" data-demo-play>Tự chạy demo</button>
+            <button class="btn" data-demo-replay>Phát lại</button>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-46-54" style="flex: 1; min-height: 0;">
+            <!-- Left: Windows Terminal -->
+            <div class="app-win">
+              <div class="win-bar">
+                <div class="win-left">
+                  <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
+                  <span class="win-tab"><img src="assets/logos/powershell.svg" alt="PowerShell" class="logo sm" /> benchmark.ps1</span>
+                </div>
+              </div>
+              <div class="wt-body" style="font-size: 11.8px; line-height: 1.46;">
+                <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c">$run = 'email-eu-core-bench01'</span></div>
+                <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c" id="cmd-bench">.\benchmark.ps1 -Run $run -Iterations 2 -Reducers 2</span></div>
+
+                <div class="fragment" data-fragment-index="0" data-yarn-step="1" style="margin-top: 7px;">
+                  <div class="wt-line wt-py">Starting python (2 iterations)</div>
+                  <div class="wt-line">python iteration 1/2 (1005 vertices)</div>
+                  <div class="wt-line wt-d">14:49:30 Submitted application_1797864331505_0001</div>
+                  <div class="wt-line wt-hl">14:49:47 INFO Job: <span class="wt-w">map 0% reduce 0%</span></div>
+                  <div class="wt-line wt-hl">14:50:06 INFO Job: <span class="wt-w">map 100% reduce 0%</span></div>
+                  <div class="wt-line wt-hl-ok">14:50:09 INFO Job: <span class="wt-ok">map 100% reduce 100%</span></div>
+                </div>
+
+                <div class="fragment" data-fragment-index="1" data-yarn-step="2" style="margin-top: 6px;">
+                  <div class="wt-line wt-d">python iter 2/2 → job_..._0002 completed</div>
+                  <div class="wt-line"><span class="wt-py">MapReduce elapsed: 86.9 s</span> <span class="wt-d">(2 job)</span></div>
+                </div>
+
+                <div class="fragment" data-fragment-index="2" data-yarn-step="3" style="margin-top: 6px;">
+                  <div class="wt-line wt-jv">Starting java (2 iterations)</div>
+                  <div class="wt-line wt-d">job_..._0003 (23s) &amp; job_..._0004 (23s) completed</div>
+                  <div class="wt-line"><span class="wt-jv">MapReduce elapsed: 59.0 s</span> <span class="wt-ok">Nhanh nhất</span></div>
+                </div>
+
+                <div class="fragment" data-fragment-index="3" data-yarn-step="4" style="margin-top: 6px;">
+                  <div class="wt-line wt-pg">Starting pig (2 iterations)</div>
+                  <div class="wt-line wt-d">v1: _0005→_0006 · v2: _0007→_0008 · Success!</div>
+                  <div class="wt-line"><span class="wt-pg">MapReduce elapsed: 135.6 s</span> <span class="wt-d">(4 job)</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Authentic Modernized YARN ResourceManager Web UI + Real Gantt -->
+            <div class="app-win light">
+              <div class="win-bar">
+                <div class="win-left">
+                  <img src="assets/logos/hadoop.svg" alt="YARN" class="logo sm" />
+                  <span style="font-size: 12.5px; font-weight: 800;">YARN ResourceManager</span>
+                </div>
+                <span class="win-url">localhost:18088/cluster</span>
+              </div>
+
+              <div class="yarn-stats">
+                <div class="ys-box"><div class="ys-v">2 Active</div><div class="ys-k">NodeManagers</div></div>
+                <div class="ys-box"><div class="ys-v">2.560 MB</div><div class="ys-k">Cluster RAM</div></div>
+                <div class="ys-box"><div class="ys-v">4 vCore</div><div class="ys-k">CPU Total</div></div>
+                <div class="ys-box"><div class="ys-v">8 Apps</div><div class="ys-k">_0001 → _0008</div></div>
+              </div>
+
+              <div class="yarn-apps">
+                <div class="y-app">
+                  <div class="ya-head">
+                    <span class="ya-title"><img src="assets/logos/python.svg" alt="" class="logo sm" /> Python Streaming</span>
+                    <span class="st-badge st-wait" id="status-py">WAITING</span>
+                  </div>
+                  <div class="p-track"><div class="p-fill py" id="bar-py"></div></div>
+                  <div class="ya-meta"><span id="meta-py">Chờ gửi lệnh benchmark.ps1...</span><span>2 job · 2R</span></div>
+                </div>
+
+                <div class="y-app fragment" data-fragment-index="2" data-yarn-step="3">
+                  <div class="ya-head">
+                    <span class="ya-title"><img src="assets/logos/java.svg" alt="" class="logo sm" /> Java MapReduce</span>
+                    <span class="st-badge st-ok">SUCCEEDED · 59,0 s</span>
+                  </div>
+                  <div class="p-track"><div class="p-fill java" id="bar-java"></div></div>
+                  <div class="ya-meta"><span>job_..._0003 (23s) · job_..._0004 (23s)</span><span>2 job · 2R</span></div>
+                </div>
+
+                <div class="y-app fragment" data-fragment-index="3" data-yarn-step="4">
+                  <div class="ya-head">
+                    <span class="ya-title"><img src="assets/logos/pig.gif" alt="" class="logo-pig sm" /> Apache Pig 0.18.0</span>
+                    <span class="st-badge st-ok">SUCCEEDED · 135,6 s</span>
+                  </div>
+                  <div class="p-track"><div class="p-fill pig" id="bar-pig"></div></div>
+                  <div class="ya-meta"><span>_0005→_0006 (v1) · _0007→_0008 (v2)</span><span>4 job · 1R+2R</span></div>
+                </div>
+              </div>
+
+              <div class="gantt">
+                <div class="gantt-hd">
+                  <span>Dòng thời gian YARN theo mốc giờ thật trong log</span>
+                  <span class="mono" style="color: var(--ink-3);">14:49:20 → 14:54:35</span>
+                </div>
+                <div class="g-row">
+                  <span class="g-lbl" style="color: var(--python);">Python</span>
+                  <div class="g-trk">
+                    <div class="g-seg py g-py1" style="left: 3.2%; width: 12.7%;">_01</div>
+                    <div class="g-seg py g-py2" style="left: 18.1%; width: 9.2%;">_02</div>
+                  </div>
+                </div>
+                <div class="g-row">
+                  <span class="g-lbl" style="color: var(--java);">Java</span>
+                  <div class="g-trk">
+                    <div class="g-seg java g-java" style="left: 34.6%; width: 7.3%;">_03</div>
+                    <div class="g-seg java g-java" style="left: 43.8%; width: 7.3%;">_04</div>
+                  </div>
+                </div>
+                <div class="g-row" style="margin-bottom: 3px;">
+                  <span class="g-lbl" style="color: var(--pig);">Pig</span>
+                  <div class="g-trk">
+                    <div class="g-seg p1 g-pig" style="left: 57.8%; width: 8.9%;">_05</div>
+                    <div class="g-seg p2 g-pig" style="left: 66.7%; width: 9.8%;">_06</div>
+                    <div class="g-seg p1 g-pig" style="left: 79.4%; width: 8.9%;">_07</div>
+                    <div class="g-seg p2 g-pig" style="left: 88.3%; width: 9.8%;">_08</div>
+                  </div>
+                </div>
+                <div class="g-ax"><span>14:49</span><span>14:50</span><span>14:51</span><span>14:52</span><span>14:53</span><span>14:54</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 2 — Hà Quốc Việt | 1:15]
+- 4 nhịp bấm đồng bộ PowerShell, YARN ResourceManager và biểu đồ Gantt theo mốc giờ thật (`14:49 → 14:54`).
+- [Bấm 1] Python vòng 1 (`job_..._0001`): `map 0% reduce 0%` → `map 100% reduce 0%` → `map 100% reduce 100%`.
+- [Bấm 2] Python xong 2 job trong 86,9 giây.
+- [Bấm 3] Java xong 2 job (`_0003`, `_0004`, mỗi job 23s) trong 59,0 giây — nhanh nhất.
+- [Bấm 4] Pig chạy 4 job nối tiếp (`_0005→_0006` và `_0007→_0008`), mất 135,6 giây.
+        </aside>
+      </section>
+
+      <!-- ==================== 09 · DEMO MỞ KẾT QUẢ & BIỂU ĐỒ CHÍNH ==================== -->
+      <section id="slide-results">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">08 / Demo tái hiện · Bước 3</span>
+            <h2 class="title">Kết quả thời gian chạy 2 vòng</h2>
+          </div>
+          <div class="hd-right">
+            <span class="replay-pill">Tái hiện từ lượt chạy đã ghi</span>
+            <button class="btn" data-demo-play>Tự chạy demo</button>
+            <button class="btn" data-demo-replay>Phát lại</button>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="app-win fragment" data-res-step="1" style="flex: 0 0 auto;">
+            <div class="win-bar">
+              <div class="win-left">
+                <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
+                <span class="win-tab"><img src="assets/logos/powershell.svg" alt="" class="logo sm" /> timings.csv</span>
+              </div>
+            </div>
+            <div class="wt-body" style="padding: 10px 15px; font-size: 12.2px; line-height: 1.44;">
+              <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c" id="cmd-csv">Import-Csv ".\benchmarks\email-eu-core-bench01\timings.csv" | Format-Table</span></div>
+              <div class="wt-line wt-d">Method  Iterations Reducers MapReduceSeconds ClientSeconds ResultHdfs</div>
+              <div class="wt-line"><span class="wt-py">python</span>  2          2        <span class="wt-py">86.9</span>             100           /user/hadoop/pagerank/email-eu-core-bench01/python/iter-002</div>
+              <div class="wt-line"><span class="wt-jv">java</span>    2          2        <span class="wt-jv">59</span>               75.3          /user/hadoop/pagerank/email-eu-core-bench01/java/iter-002</div>
+              <div class="wt-line"><span class="wt-pg">pig</span>     2          2        <span class="wt-pg">135.6</span>            147.5         /user/hadoop/pagerank/email-eu-core-bench01/pig/iter-002</div>
+            </div>
+          </div>
+
+          <div class="chart-surface fragment" data-res-chart style="flex: 1; justify-content: center;">
+            <div style="display: flex; align-items: baseline; justify-content: space-between;">
+              <h3 style="font-size: 18px;">Thời gian 2 vòng trên YARN (<span class="mono">MapReduceSeconds</span>)</h3>
+              <span style="font-size: 12.5px; color: var(--ink-3); font-weight: 600;">Đơn vị: giây · Bắt đầu từ 0</span>
+            </div>
+
+            <div class="bar-list">
+              <div class="bar-row">
+                <div class="bar-id">
+                  <img src="assets/logos/java.svg" alt="Java" class="logo" />
+                  <div><div class="bar-name">Java MapReduce</div><div class="bar-sub">2 job YARN</div></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill java" data-w="39.33%" style="width: 0%;"><span id="c-java">0,0 s</span></div>
+                  <span class="bar-note" style="color: var(--java);">59,0 giây · 1,00×</span>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-id">
+                  <img src="assets/logos/python.svg" alt="Python" class="logo" />
+                  <div><div class="bar-name">Python Streaming</div><div class="bar-sub">2 job YARN</div></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill python" data-w="57.93%" style="width: 0%;"><span id="c-py">0,0 s</span></div>
+                  <span class="bar-note" style="color: var(--python);">86,9 giây · 1,47×</span>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-id">
+                  <img src="assets/logos/pig.gif" alt="Apache Pig" class="logo-pig" />
+                  <div><div class="bar-name">Apache Pig 0.18.0</div><div class="bar-sub">4 job YARN</div></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill pig" data-w="90.40%" style="width: 0%;"><span id="c-pig">0,0 s</span></div>
+                  <span class="bar-note" style="color: var(--pig);">135,6 giây · 2,30×</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bar-axis">
+              <span></span>
+              <div class="ticks"><span>0 s</span><span>30 s</span><span>60 s</span><span>90 s</span><span>120 s</span><span>150 s</span></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 2 — Hà Quốc Việt | 0:55]
+- (Có thể chuyển nhanh sang PowerShell thật gõ `Import-Csv`, rồi quay lại slide đọc biểu đồ.)
+- [Bấm 1] Đọc `timings.csv`.
+- [Bấm 2] Biểu đồ thanh ngang từ 0 (đơn vị giây): Java 59,0s, Python 86,9s (1,47×), Apache Pig 135,6s (2,30×). Tiếp theo mời Nguyễn Huy Quang phân tích sâu và kiểm chứng.
+        </aside>
+      </section>
+
+      <!-- ==================== 10 · PHÂN TÍCH SÂU THỜI GIAN ==================== -->
+      <section id="slide-breakdown">
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">09 / Phân tích hiệu năng</span>
+            <h2 class="title">MapReduceSeconds vs ClientSeconds</h2>
+          </div>
+          <div class="hd-right">
+            <button class="btn" data-open-log="python">Xem Counters thật</button>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="chart-surface">
+            <div style="display: flex; align-items: baseline; justify-content: space-between;">
+              <h3 style="font-size: 17px;">Tách thời gian chạy trên YARN và chi phí phía Client</h3>
+              <span style="font-size: 12px; color: var(--ink-3); font-weight: 600;">Thanh đặc = MapReduceSeconds · Nét đứt = Overhead Client (giây)</span>
+            </div>
+
+            <div class="bar-list">
+              <div class="bar-row">
+                <div class="bar-id">
+                  <img src="assets/logos/java.svg" alt="Java" class="logo" />
+                  <div><div class="bar-name">Java MapReduce</div><div class="bar-sub">Gồm biên dịch JAR + nạp đồ thị</div></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill java" data-w="36.88%" style="width: 0%; border-radius: 0;">59,0</div>
+                  <div class="bar-ext java" data-w="10.19%" style="width: 0%;">+16,3</div>
+                  <span class="bar-note">75,3 s</span>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-id">
+                  <img src="assets/logos/python.svg" alt="Python" class="logo" />
+                  <div><div class="bar-name">Python Streaming</div><div class="bar-sub">Không biên dịch · nạp danh sách kề</div></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill python" data-w="54.31%" style="width: 0%; border-radius: 0;">86,9</div>
+                  <div class="bar-ext python" data-w="8.19%" style="width: 0%;">+13,1</div>
+                  <span class="bar-note">100,0 s</span>
+                </div>
+              </div>
+
+              <div class="bar-row">
+                <div class="bar-id">
+                  <img src="assets/logos/pig.gif" alt="Apache Pig" class="logo-pig" />
+                  <div><div class="bar-name">Apache Pig 0.18.0</div><div class="bar-sub">4 chu kỳ lập lịch YARN nối tiếp</div></div>
+                </div>
+                <div class="bar-track">
+                  <div class="bar-fill pig" data-w="84.75%" style="width: 0%; border-radius: 0;">135,6</div>
+                  <div class="bar-ext pig" data-w="7.44%" style="width: 0%;">+11,9</div>
+                  <span class="bar-note">147,5 s</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bar-axis">
+              <span></span>
+              <div class="ticks"><span>0 s</span><span>32 s</span><span>64 s</span><span>96 s</span><span>128 s</span><span>160 s</span></div>
+            </div>
+          </div>
+
+          <div class="g3" style="flex: 1;">
+            <div class="panel">
+              <span class="pill pill-java" style="align-self: flex-start;">Java · 2 job</span>
+              <h3 style="font-size: 16px;">Tính toán thực rất ngắn</h3>
+              <p style="font-size: 14.5px;">Counters log ghi nhận Map chỉ mất <strong>3,4–8,6 s</strong> và Reduce <strong>~10 s</strong> mỗi vòng; phần lớn thời gian nằm ở cấp phát container.</p>
+            </div>
+            <div class="panel">
+              <span class="pill pill-py" style="align-self: flex-start;">Python · 2 job</span>
+              <h3 style="font-size: 16px;">Overhead subprocess &amp; pipe</h3>
+              <p style="font-size: 14.5px;">Map <strong>16–21 s</strong>, Reduce <strong>11–18 s</strong> (gấp ~2× Java) do gọi tiến trình Python và tuần tự hóa văn bản qua <span class="code-chip">stdin/stdout</span>.</p>
+            </div>
+            <div class="panel">
+              <span class="pill pill-pig" style="align-self: flex-start;">Pig · 4 job</span>
+              <h3 style="font-size: 16px;">Số job gấp đôi chi phối</h3>
+              <p style="font-size: 14.5px;">Mỗi task Pig chỉ chạy <strong>3–7 s</strong>, nhưng <strong>4 lần khởi tạo AM &amp; container</strong> kéo tổng thời gian lên 135,6 giây.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 3 — Nguyễn Huy Quang | 1:05]
+- So sánh thêm `ClientSeconds`: Java 75,3s (+16,3s gồm biên dịch JAR), Python 100,0s (+13,1s), Pig 147,5s (+11,9s).
+- Số liệu counters từ log chứng minh trên tệp 192 KB, thời gian tính toán thuần rất nhỏ; chính chi phí khởi tạo YARN container và số lượng job (4 job ở Pig) quyết định tốc độ tổng.
+        </aside>
+      </section>
+
+      <!-- ==================== 11 · KIỂM CHỨNG THỨ HẠNG ==================== -->
+      <section>
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">10 / Độ chính xác · verification.json</span>
+            <h2 class="title">Kiểm chứng thứ hạng Top 5 sau 2 vòng</h2>
+          </div>
+          <div class="hd-right">
+            <span class="pill pill-ok">Khớp tuyệt đối cả 3 phiên bản</span>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g-55-45" style="flex: 1; align-items: stretch;">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th style="width: 14%;">Hạng</th>
+                    <th style="width: 20%;">Mã nút</th>
+                    <th style="text-align: right; width: 32%;">Điểm PageRank</th>
+                    <th style="width: 34%;">Tỷ lệ tương đối</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="pill pill-java">#1</span></td>
+                    <td><strong class="mono" style="font-size: 17px;">160</strong></td>
+                    <td class="num" style="font-size: 16.5px; color: var(--java);">0,006817</td>
+                    <td><div class="spark-bg"><div class="spark-fg" style="width: 100%; background: var(--java);"></div></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-gray">#2</span></td>
+                    <td><strong class="mono" style="font-size: 17px;">62</strong></td>
+                    <td class="num" style="font-size: 16.5px;">0,005323</td>
+                    <td><div class="spark-bg"><div class="spark-fg" style="width: 78.1%;"></div></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-gray">#3</span></td>
+                    <td><strong class="mono" style="font-size: 17px;">86</strong></td>
+                    <td class="num" style="font-size: 16.5px;">0,005315</td>
+                    <td><div class="spark-bg"><div class="spark-fg" style="width: 78.0%;"></div></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-gray">#4</span></td>
+                    <td><strong class="mono" style="font-size: 17px;">5</strong></td>
+                    <td class="num" style="font-size: 16.5px;">0,005193</td>
+                    <td><div class="spark-bg"><div class="spark-fg" style="width: 76.2%;"></div></div></td>
+                  </tr>
+                  <tr>
+                    <td><span class="pill pill-gray">#5</span></td>
+                    <td><strong class="mono" style="font-size: 17px;">107</strong></td>
+                    <td class="num" style="font-size: 16.5px;">0,004994</td>
+                    <td><div class="spark-bg"><div class="spark-fg" style="width: 73.3%;"></div></div></td>
+                  </tr>
+                </tbody>
+              </table>
+              <p style="font-size: 13.5px; color: var(--ink-3);">Điểm làm tròn 6 chữ số thập phân; thứ hạng và giá trị khớp hoàn toàn giữa Python, Java và Apache Pig.</p>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="panel" style="flex: 1; justify-content: center;">
+                <div class="metric-val" style="color: var(--ok);">1.005 / 1.005</div>
+                <div class="metric-lbl">Nút được ghi đầy đủ ra HDFS</div>
+                <p style="font-size: 14px;">Không mất nút cô lập hay nút cụt trên cả 3 phiên bản.</p>
+              </div>
+              <div class="panel" style="flex: 1; justify-content: center;">
+                <div class="metric-val" style="color: var(--python);">≈ 1,000000</div>
+                <div class="metric-lbl">Tổng điểm PageRank bảo toàn</div>
+                <p style="font-size: 14px;">Xác nhận phần điểm của 137 nút cụt được phân phối đều chính xác.</p>
+              </div>
+              <div class="panel" style="flex: 1; justify-content: center;">
+                <div class="metric-val" style="color: var(--hdfs);">&lt; 6 × 10⁻¹⁸</div>
+                <div class="metric-lbl">Sai số tuyệt đối lớn nhất</div>
+                <p style="font-size: 14px;">Đối chiếu phép tính tham chiếu qua <span class="code-chip">verify_benchmark.py</span>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 3 — Nguyễn Huy Quang | 0:50]
+- Top 5 nút dẫn đầu sau 2 vòng: 160 (0,006817), 62 (0,005323), 86 (0,005315), 5 (0,005193), 107 (0,004994).
+- Cả ba phiên bản ghi đủ 1.005 nút và tổng điểm xấp xỉ 1 (Python & Java 1,0000000000000029; Pig 1,0).
+- Chi tiết sai số tối đa trong `verification.json`: Python 4,77e-18, Java 5,20e-18, Pig 3,47e-18 — đều dưới 6e-18.
+        </aside>
+      </section>
+
+      <!-- ==================== 12 · BẢNG SO SÁNH TỔNG HỢP ==================== -->
+      <section>
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">11 / Tổng hợp đánh giá</span>
+            <h2 class="title">So sánh ba công nghệ &amp; Tiêu chí lựa chọn</h2>
+          </div>
+        </div>
+
+        <div class="bd" style="justify-content: center;">
+          <table class="tbl">
+            <thead>
+              <tr>
+                <th>Tiêu chí</th>
+                <th><span style="display:inline-flex;align-items:center;gap:8px;color:var(--python);"><img src="assets/logos/python.svg" alt="" class="logo sm" /> Python Streaming</span></th>
+                <th><span style="display:inline-flex;align-items:center;gap:8px;color:var(--java);"><img src="assets/logos/java.svg" alt="" class="logo sm" /> Java MapReduce</span></th>
+                <th><span style="display:inline-flex;align-items:center;gap:8px;color:var(--pig);"><img src="assets/logos/pig.gif" alt="" class="logo-pig sm" /> Apache Pig 0.18.0</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="crit">Thời gian 2 vòng (YARN)</td>
+                <td><strong style="color:var(--python);">86,9 giây</strong> (1,47×)</td>
+                <td><strong style="color:var(--java);">59,0 giây · Nhanh nhất</strong></td>
+                <td><strong style="color:var(--pig);">135,6 giây</strong> (2,30×)</td>
+              </tr>
+              <tr>
+                <td class="crit">Tổng lệnh client</td>
+                <td>100,0 giây</td>
+                <td><strong>75,3 giây</strong> (gồm build JAR)</td>
+                <td>147,5 giây</td>
+              </tr>
+              <tr>
+                <td class="crit">Số job YARN (2 vòng)</td>
+                <td>2 job (1 job / vòng)</td>
+                <td>2 job (1 job / vòng)</td>
+                <td><strong>4 job</strong> (2 job / vòng)</td>
+              </tr>
+              <tr>
+                <td class="crit">Độ dài mã nguồn</td>
+                <td>44 dòng</td>
+                <td>90 dòng</td>
+                <td><strong>21 dòng · Ngắn nhất</strong></td>
+              </tr>
+              <tr>
+                <td class="crit">Gom DanglingMass</td>
+                <td>Hadoop Counter (<span class="mono">stderr</span>)</td>
+                <td>Hadoop Counter (native JVM)</td>
+                <td><span class="mono">GROUP ALL</span> (job riêng 1R)</td>
+              </tr>
+              <tr>
+                <td class="crit">Ưu &amp; Hạn chế</td>
+                <td>Viết nhanh; tốn overhead pipe</td>
+                <td>Nhanh nhất; code dài hơn</td>
+                <td>Khai báo gọn; thêm job khi lặp</td>
+              </tr>
+              <tr>
+                <td class="crit">Phù hợp khi</td>
+                <td>Thử nghiệm nhanh bằng Python</td>
+                <td>Thuật toán lặp ưu tiên hiệu năng</td>
+                <td>Pipeline ETL tuyến tính</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <aside class="notes">
+[Phần 3 — Nguyễn Huy Quang | 0:45]
+- Bảng tổng hợp cho thấy rõ sự đánh đổi: Java MapReduce vượt trội về hiệu năng cho thuật toán lặp; Python Streaming cân bằng giữa độ gọn và khả năng dùng Counter; Apache Pig ngắn gọn nhất nhưng phù hợp pipeline ETL tuyến tính hơn.
+        </aside>
+      </section>
+
+      <!-- ==================== 13 · KẾT LUẬN & CÁCH CHẠY LẠI ==================== -->
+      <section>
+        <div class="hd">
+          <div class="hd-left">
+            <span class="kicker">12 / Tổng kết</span>
+            <h2 class="title">Kết luận và cách chạy lại</h2>
+          </div>
+        </div>
+
+        <div class="bd">
+          <div class="g3">
+            <div class="panel">
+              <span class="pill pill-java" style="align-self: flex-start;">01 · Kết quả nhanh nhất</span>
+              <h3 style="font-size: 17px;">Java MapReduce (59,0 s)</h3>
+              <p style="font-size: 14.8px;">Nhanh hơn Python <strong>1,47×</strong> và Apache Pig <strong>2,30×</strong>, đồng thời khớp tuyệt đối Top 5 và tổng điểm.</p>
+            </div>
+
+            <div class="panel">
+              <span class="pill pill-py" style="align-self: flex-start;">02 · Bài học cốt lõi</span>
+              <h3 style="font-size: 17px;">Số job &amp; chi phí khởi động</h3>
+              <p style="font-size: 14.8px;">Trên đồ thị 192 KB, số lượng job YARN và thời gian dựng container chi phối mạnh hơn tốc độ tính toán thuần.</p>
+            </div>
+
+            <div class="panel">
+              <span class="pill pill-pig" style="align-self: flex-start;">03 · Phép thử tiếp theo</span>
+              <h3 style="font-size: 17px;">Lặp nhiều lần &amp; đảo thứ tự</h3>
+              <p style="font-size: 14.8px;">Chạy lặp nhiều lượt, luân phiên thứ tự công cụ để giảm nhiễu hệ thống và thử trên đồ thị kích thước lớn hơn.</p>
+            </div>
+          </div>
+
+          <div class="app-win" style="margin-top: 2px;">
+            <div class="win-bar">
+              <div class="win-left">
+                <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
+                <span class="win-tab"><img src="assets/logos/powershell.svg" alt="" class="logo sm" /> Hướng dẫn chạy lại</span>
+              </div>
+              <span class="mono" style="font-size: 11px; color: #94a3b8;">BENCHMARK.md · README.md</span>
+            </div>
+            <div class="wt-body" style="padding: 13px 16px; font-size: 12.8px; line-height: 1.54;">
+              <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c">docker compose up -d --build --wait</span></div>
+              <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c">.\benchmark.ps1 -Run $run -Iterations 2 -Reducers 2</span></div>
+              <div class="wt-line"><span class="wt-p">PS&gt;</span> <span class="wt-c">Import-Csv ".\benchmarks\email-eu-core-bench01\timings.csv" | Format-Table</span></div>
+            </div>
+          </div>
+
+          <div class="panel" style="flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 20px;">
+            <span style="font-size: 16.5px; font-weight: 800; color: var(--ink);">Cảm ơn thầy Phan Duy Hùng và các bạn đã lắng nghe.</span>
+            <span style="font-size: 13.5px; color: var(--ink-3); font-weight: 600;">Nhóm 2 · Nguyễn Thanh Bình · Hà Quốc Việt · Nguyễn Huy Quang</span>
+          </div>
+        </div>
+
+        <aside class="notes">
+[Phần 3 — Nguyễn Huy Quang | 0:45]
+- Tóm gọn 3 điểm chốt: Java nhanh nhất (59,0s), số job và chi phí khởi động chi phối trên dữ liệu này, hướng mở rộng là chạy lặp nhiều lượt và luân phiên thứ tự công cụ.
+- Đường dẫn hướng dẫn nằm ở `BENCHMARK.md` và `README.md`. Nhóm 2 cảm ơn thầy Phan Duy Hùng và các bạn, mời đặt câu hỏi.
+        </aside>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Real Log & Counters Modal -->
+  <div id="log-modal" class="modal-bg" role="dialog" aria-modal="true" aria-label="Log thật">
+    <div class="modal-card">
+      <div class="modal-hd">
+        <div style="display: flex; gap: 8px;">
+          <button class="btn active" data-log-tab="java">java.log (59,0s)</button>
+          <button class="btn" data-log-tab="python">python.log (86,9s)</button>
+          <button class="btn" data-log-tab="pig">pig.log (135,6s)</button>
+        </div>
+        <button id="log-close" class="btn">Đóng (Esc)</button>
+      </div>
+      <div id="log-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Speaker Notes Drawer (Key N) -->
+  <div id="notes-drawer" role="region" aria-label="Speaker Notes">
+    <div class="nd-hd">
+      <span id="nd-ti">Speaker Notes</span>
+      <button id="nd-x" class="btn">Đóng (N)</button>
+    </div>
+    <div id="nd-bd" class="nd-bd"></div>
+  </div>
+
+  <script src="vendor/reveal.js/dist/reveal.js"></script>
+  <script src="vendor/reveal.js/plugin/notes/notes.js"></script>
+  <script src="vendor/gsap/gsap.min.js"></script>
+  <script src="vendor/three/three.min.js"></script>
+  <script src="scenes3d.js"></script>
+  <script src="deck.js"></script>
+</body>
+</html>
