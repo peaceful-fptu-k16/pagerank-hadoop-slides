@@ -12,41 +12,87 @@
   <div class="reveal">
     <div class="slides">
 
-      <!-- ==================== 01 · TRANG BÌA (HIGH-CONTRAST STUDIO) ==================== -->
+      <!-- ==================== 01 · TRANG BÌA (RICH STUDIO + SCHEMATIC) ==================== -->
       <section class="cover">
         <div class="cover-top">
           <span class="cover-brand">
             <img src="assets/logos/hadoop.svg" alt="Apache Hadoop" class="logo" />
             <span>Môn học Big Data · Nhóm&nbsp;2</span>
           </span>
-          <span class="pill pill-gray mono">email-eu-core-bench01</span>
+          <span class="pill pill-gray mono">email-eu-core-bench01 · Hadoop&nbsp;3.4.2</span>
         </div>
 
         <div class="cover-main">
-          <div>
+          <div class="cover-left">
+            <span class="cover-eyebrow">● BÀI THỰC HÀNH BENCHMARK &amp; KIỂM&nbsp;CHỨNG</span>
             <h1 class="cover-h1">So sánh ba cách triển khai<br />PageRank trên Hadoop</h1>
             <p class="cover-lead">Thực nghiệm hiệu năng và kiểm chứng độ chính xác trên đồ thị email thực tế bằng Python Streaming, Java MapReduce và Apache Pig&nbsp;0.18.0.</p>
-
             <div class="cover-stack">
               <span class="stack-chip"><img src="assets/logos/python.svg" alt="Python" class="logo sm" /> Python Streaming</span>
               <span class="stack-chip"><img src="assets/logos/java.svg" alt="Java" class="logo sm" /> Java MapReduce</span>
               <span class="stack-chip"><span class="logo-pig-wrap sm"><img src="assets/logos/apache.svg" alt="Apache Pig" /></span> Apache Pig&nbsp;0.18.0</span>
-              <span class="stack-chip"><img src="assets/logos/docker.svg" alt="Docker" class="logo sm" /> Docker Hadoop&nbsp;3.4.2</span>
+              <span class="stack-chip"><img src="assets/logos/docker.svg" alt="Docker" class="logo sm" /> Docker Cluster</span>
             </div>
           </div>
 
           <div class="cover-metrics">
-            <div class="cm-item">
-              <span class="cm-val">1.005 / 25.571</span>
-              <span class="cm-lbl">Nút và cạnh có hướng (Stanford&nbsp;SNAP)</span>
+            <div class="cm-schematic">
+              <div style="font-family:var(--mono);font-size:10px;color:#94a3b8;font-weight:700;letter-spacing:0.06em;margin-bottom:8px;display:flex;justify-content:space-between;">
+                <span>CLUSTER TOPOLOGY</span><span style="color:#4ade80;">● 8/8 RUNNING</span>
+              </div>
+              <svg viewBox="0 0 340 120" style="width:100%;height:112px;display:block;">
+                <line x1="88" y1="30" x2="170" y2="30" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="170" y1="30" x2="252" y2="30" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <line x1="88" y1="30" x2="54" y2="86" stroke="#14b8a6" stroke-width="1.5"/>
+                <line x1="88" y1="30" x2="122" y2="86" stroke="#14b8a6" stroke-width="1.5"/>
+                <line x1="252" y1="30" x2="218" y2="86" stroke="#fb923c" stroke-width="1.5"/>
+                <line x1="252" y1="30" x2="286" y2="86" stroke="#fb923c" stroke-width="1.5"/>
+
+                <rect x="44" y="12" width="88" height="34" rx="7" fill="#0f766e" fill-opacity="0.28" stroke="#2dd4bf" stroke-width="1.4"/>
+                <text x="88" y="33" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ccfbf1">NameNode</text>
+
+                <rect x="142" y="12" width="56" height="34" rx="7" fill="#1e293b" stroke="#64748b" stroke-width="1.2"/>
+                <text x="170" y="33" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#e2e8f0">client</text>
+
+                <rect x="208" y="12" width="88" height="34" rx="7" fill="#ea580c" fill-opacity="0.25" stroke="#fb923c" stroke-width="1.4"/>
+                <text x="252" y="33" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffedd5">YARN RM</text>
+
+                <rect x="22" y="72" width="64" height="32" rx="6" fill="#0f172a" stroke="#14b8a6" stroke-width="1.2"/>
+                <text x="54" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#5eead4">DN 1</text>
+                <rect x="92" y="72" width="64" height="32" rx="6" fill="#0f172a" stroke="#14b8a6" stroke-width="1.2"/>
+                <text x="124" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#5eead4">DN 2</text>
+
+                <rect x="184" y="72" width="64" height="32" rx="6" fill="#0f172a" stroke="#fb923c" stroke-width="1.2"/>
+                <text x="216" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#fdba74">NM 1</text>
+                <rect x="254" y="72" width="64" height="32" rx="6" fill="#0f172a" stroke="#fb923c" stroke-width="1.2"/>
+                <text x="286" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#fdba74">NM 2</text>
+              </svg>
             </div>
-            <div class="cm-item">
-              <span class="cm-val">8 Container</span>
-              <span class="cm-lbl">2 DataNode (repl=2) · 2&nbsp;NodeManager</span>
-            </div>
-            <div class="cm-item">
-              <span class="cm-val">2 vòng · d = 0,85</span>
-              <span class="cm-lbl">2 reducer theo nút · sai số &lt;&nbsp;6×10⁻¹⁸</span>
+
+            <div class="cm-grid">
+              <div class="cm-mini">
+                <span class="cm-val">1.005</span>
+                <span class="cm-lbl">Nút (137 nút cụt)</span>
+              </div>
+              <div class="cm-mini">
+                <span class="cm-val">25.571</span>
+                <span class="cm-lbl">Cạnh có hướng</span>
+              </div>
+              <div class="cm-mini">
+                <span class="cm-val">2 vòng</span>
+                <span class="cm-lbl">d = 0,85 · 2 reducer</span>
+              </div>
+              <div class="cm-mini">
+                <span class="cm-val">192,7 KB</span>
+                <span class="cm-lbl">HDFS · Live_repl = 2</span>
+              </div>
+              <div class="cm-mini cm-wide">
+                <div>
+                  <span class="cm-val" style="font-size:17px;color:#4ade80;">Sai số tối đa &lt; 6 × 10⁻¹⁸</span>
+                  <span class="cm-lbl">Kiểm chứng chéo cả 3 phiên bản</span>
+                </div>
+                <span class="mono" style="font-size:11px;color:#94a3b8;">SNAP</span>
+              </div>
             </div>
           </div>
         </div>
@@ -54,11 +100,15 @@
         <div class="cover-bottom">
           <div>
             <div class="cover-group-label">Thành viên nhóm&nbsp;2</div>
-            <div class="cover-names">Nguyễn Thanh Bình &nbsp;·&nbsp; Hà Quốc Việt &nbsp;·&nbsp; Nguyễn Huy&nbsp;Quang</div>
+            <div class="member-chips">
+              <span class="member-chip">Nguyễn Thanh Bình</span>
+              <span class="member-chip">Hà Quốc Việt</span>
+              <span class="member-chip">Nguyễn Huy Quang</span>
+            </div>
           </div>
-          <div style="text-align: right;">
-            <div class="cover-group-label">Giảng viên hướng&nbsp;dẫn</div>
-            <div class="cover-names">Phan Duy&nbsp;Hùng</div>
+          <div class="instructor-chip">
+            <span class="ic-lbl">Giảng viên hướng dẫn</span>
+            <span class="ic-name">Phan Duy Hùng</span>
           </div>
         </div>
 
@@ -83,7 +133,7 @@
 
         <div class="bd">
           <div class="g-52-48" style="flex: 1;">
-            <div style="display: flex; flex-direction: column; gap: 14px;">
+            <div style="display: flex; flex-direction: column; gap: 13px;">
               <div class="hero-quote">
                 <h3>“Cùng một đồ thị, ba cách triển khai mất bao&nbsp;lâu?”</h3>
                 <p>Cố định dữ liệu, cụm Hadoop&nbsp;3.4.2 và tham số PageRank; chỉ thay đổi công cụ lập trình trên&nbsp;MapReduce.</p>
@@ -93,71 +143,103 @@
                 <div class="metric-box">
                   <div class="metric-val">1.005</div>
                   <div class="metric-lbl">Nút thành&nbsp;viên</div>
-                  <div class="metric-sub">137 nút không có cạnh&nbsp;ra</div>
+                  <div class="metric-sub">137 nút cụt (13,6%)</div>
+                  <div class="mini-meter"><div class="mini-meter-fill" style="width:13.6%;background:#f59e0b;"></div></div>
                 </div>
                 <div class="metric-box">
                   <div class="metric-val">25.571</div>
                   <div class="metric-lbl">Cạnh có&nbsp;hướng</div>
-                  <div class="metric-sub">Mỗi cạnh ≥&nbsp;1 email u&nbsp;→&nbsp;v</div>
+                  <div class="metric-sub">TB 25,4 cạnh ra / nút</div>
+                  <div class="mini-meter"><div class="mini-meter-fill" style="width:76%;background:var(--python);"></div></div>
                 </div>
                 <div class="metric-box">
                   <div class="metric-val">192,7 KB</div>
                   <div class="metric-lbl">Tệp cạnh&nbsp;HDFS</div>
-                  <div class="metric-sub">192.698 byte · nhân bản&nbsp;2</div>
+                  <div class="metric-sub">192.698 B · repl = 2</div>
+                  <div class="mini-meter"><div class="mini-meter-fill" style="width:100%;background:var(--hdfs);"></div></div>
                 </div>
               </div>
 
-              <div class="panel" style="flex: 1; justify-content: center;">
-                <h3 style="font-size: 16.5px;">Mục tiêu thực&nbsp;nghiệm</h3>
-                <p style="font-size: 15px;">Đo thời gian 2&nbsp;vòng trên YARN (<span class="code-chip">MapReduceSeconds</span>), đối chiếu tổng lệnh client và kiểm chứng thứ hạng trên cả 1.005&nbsp;nút.</p>
+              <div class="g2" style="flex: 1;">
+                <div class="panel accent-py" style="justify-content: center;">
+                  <span class="pill pill-py" style="align-self:flex-start;">Mục tiêu 1</span>
+                  <h3 style="font-size: 16px;">Đo hiệu năng thực&nbsp;tế</h3>
+                  <p style="font-size: 13.8px;">So sánh thời gian 2&nbsp;vòng trên YARN (<span class="code-chip">MapReduceSeconds</span>) và tổng lệnh từ&nbsp;client.</p>
+                </div>
+                <div class="panel accent-ok" style="justify-content: center;">
+                  <span class="pill pill-ok" style="align-self:flex-start;">Mục tiêu 2</span>
+                  <h3 style="font-size: 16px;">Kiểm chứng tính đúng&nbsp;đắn</h3>
+                  <p style="font-size: 13.8px;">Đảm bảo đủ 1.005&nbsp;nút, tổng điểm ≈&nbsp;1 và khớp Top&nbsp;5 với bản tham&nbsp;chiếu.</p>
+                </div>
               </div>
             </div>
 
             <div class="graph-2d-card">
-              <div style="display: flex; align-items: center; justify-content: space-between;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
                 <span style="font-size: 14px; font-weight: 700; color: var(--ink);">Cấu trúc mạng email-Eu-core</span>
-                <div style="display: flex; gap: 10px; font-size: 11.5px; color: var(--ink-3); font-weight: 600;">
+                <div style="display: flex; gap: 10px; font-size: 11px; color: var(--ink-3); font-weight: 700;">
                   <span><span style="color:#ea580c;">●</span> Top Hub</span>
-                  <span><span style="color:#2563eb;">●</span> Nút có cạnh&nbsp;ra</span>
-                  <span><span style="color:#f59e0b;">●</span> 137 nút&nbsp;cụt</span>
+                  <span><span style="color:#2563eb;">●</span> Có cạnh ra</span>
+                  <span><span style="color:#d97706;">●</span> 137 nút cụt</span>
                 </div>
               </div>
 
-              <svg viewBox="0 0 460 350" style="width: 100%; flex: 1; display: block;">
-                <circle cx="230" cy="175" r="142" fill="none" stroke="#e4e7ec" stroke-dasharray="4 4"/>
-                <circle cx="230" cy="175" r="88" fill="none" stroke="#edf0f4"/>
-                <g stroke="#cbd5e1" stroke-width="1.2" opacity="0.8">
-                  <line x1="230" y1="175" x2="148" y2="112"/><line x1="230" y1="175" x2="318" y2="122"/>
-                  <line x1="230" y1="175" x2="164" y2="244"/><line x1="230" y1="175" x2="306" y2="238"/>
-                  <line x1="148" y1="112" x2="318" y2="122"/><line x1="164" y1="244" x2="306" y2="238"/>
-                  <line x1="148" y1="112" x2="86" y2="82"/><line x1="148" y1="112" x2="72" y2="165"/>
-                  <line x1="318" y1="122" x2="384" y2="86"/><line x1="318" y1="122" x2="392" y2="176"/>
-                  <line x1="164" y1="244" x2="96" y2="286"/><line x1="306" y1="238" x2="378" y2="282"/>
-                  <line x1="230" y1="175" x2="226" y2="48"/><line x1="230" y1="175" x2="234" y2="306"/>
-                  <line x1="148" y1="112" x2="164" y2="244"/><line x1="318" y1="122" x2="306" y2="238"/>
+              <svg class="dot-bg" viewBox="0 0 460 350" style="width: 100%; flex: 1; display: block; border: 1px solid var(--hairline);">
+                <defs>
+                  <marker id="eg-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#94a3b8"/></marker>
+                </defs>
+                <circle cx="230" cy="175" r="140" fill="none" stroke="#dbe2ec" stroke-dasharray="4 4"/>
+                <circle cx="230" cy="175" r="88" fill="none" stroke="#e2e8f0"/>
+                <g stroke="#94a3b8" stroke-width="1.25" opacity="0.72">
+                  <line x1="160" y1="122" x2="212" y2="161" marker-end="url(#eg-a)"/>
+                  <line x1="306" y1="129" x2="248" y2="164" marker-end="url(#eg-a)"/>
+                  <line x1="175" y1="234" x2="215" y2="191" marker-end="url(#eg-a)"/>
+                  <line x1="295" y1="230" x2="246" y2="190" marker-end="url(#eg-a)"/>
+                  <line x1="148" y1="112" x2="318" y2="122"/>
+                  <line x1="164" y1="244" x2="306" y2="238"/>
+                  <line x1="148" y1="112" x2="86" y2="82"/>
+                  <line x1="148" y1="112" x2="72" y2="165"/>
+                  <line x1="318" y1="122" x2="384" y2="86"/>
+                  <line x1="318" y1="122" x2="392" y2="176"/>
+                  <line x1="164" y1="244" x2="96" y2="286"/>
+                  <line x1="306" y1="238" x2="378" y2="282"/>
+                  <line x1="230" y1="152" x2="226" y2="56"/>
+                  <line x1="230" y1="198" x2="234" y2="298"/>
                 </g>
-                <g fill="#f59e0b" stroke="#ffffff" stroke-width="2">
-                  <circle cx="86" cy="82" r="8"/><circle cx="226" cy="48" r="8"/>
-                  <circle cx="384" cy="86" r="8"/><circle cx="378" cy="282" r="8"/>
-                  <circle cx="96" cy="286" r="8"/><circle cx="234" cy="306" r="8"/>
+                <!-- Dangling nodes -->
+                <g fill="#fef3c7" stroke="#d97706" stroke-width="2">
+                  <circle cx="86" cy="82" r="9"/><circle cx="226" cy="48" r="11"/>
+                  <circle cx="384" cy="86" r="9"/><circle cx="378" cy="282" r="9"/>
+                  <circle cx="96" cy="286" r="9"/><circle cx="234" cy="306" r="9"/>
                 </g>
+                <text x="226" y="51" text-anchor="middle" font-family="Consolas,monospace" font-size="8.5" font-weight="800" fill="#92400e">78</text>
+                <!-- Degree badges -->
+                <rect x="173" y="25" width="106" height="17" rx="5" fill="#fffbeb" stroke="#fcd34d"/>
+                <text x="226" y="37" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#92400e">78 · out = 0 (cụt)</text>
+
+                <!-- Regular nodes -->
                 <g fill="#2563eb" stroke="#ffffff" stroke-width="2">
-                  <circle cx="72" cy="165" r="9"/><circle cx="392" cy="176" r="9"/>
-                  <circle cx="148" cy="112" r="14"/><circle cx="318" cy="122" r="14"/>
-                  <circle cx="164" cy="244" r="13"/><circle cx="306" cy="238" r="13"/>
+                  <circle cx="72" cy="165" r="11"/><circle cx="392" cy="176" r="10"/>
+                  <circle cx="148" cy="112" r="15"/><circle cx="318" cy="122" r="15"/>
+                  <circle cx="164" cy="244" r="14"/><circle cx="306" cy="238" r="14"/>
                 </g>
-                <circle cx="230" cy="175" r="24" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-                <circle cx="230" cy="175" r="18" fill="#ea580c"/>
-                <text x="230" y="180" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="800" fill="#ffffff">160</text>
+                <text x="72" y="168.5" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#ffffff">0</text>
                 <text x="148" y="116" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffffff">62</text>
                 <text x="318" y="126" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffffff">86</text>
                 <text x="164" y="248" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#ffffff">5</text>
                 <text x="306" y="242" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#ffffff">107</text>
+
+                <!-- Top Hub 160 -->
+                <circle cx="230" cy="175" r="28" fill="#fff7ed" stroke="#fdba74" stroke-width="1.8"/>
+                <circle cx="230" cy="175" r="20" fill="#ea580c"/>
+                <text x="230" y="179.5" text-anchor="middle" font-family="Consolas,monospace" font-size="12" font-weight="800" fill="#ffffff">160</text>
+                <rect x="180" y="207" width="100" height="17" rx="5" fill="#fff7ed" stroke="#fb923c"/>
+                <text x="230" y="219" text-anchor="middle" font-family="Consolas,monospace" font-size="9" font-weight="700" fill="#9a3412">160 · out = 334</text>
               </svg>
 
-              <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-3); border-top: 1px solid var(--hairline); padding-top: 8px;">
-                <span>Mạng trao đổi email nội bộ viện nghiên cứu châu&nbsp;Âu</span>
-                <span class="mono">email-Eu-core.txt</span>
+              <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); padding-top: 8px; font-weight: 600;">
+                <span>Mạng email nội bộ · trung bình ≈ 25,4 cạnh/nút</span>
+                <span class="mono">email-Eu-core.txt · 192.698 B</span>
               </div>
             </div>
           </div>
@@ -166,11 +248,11 @@
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:45]
 - Mở đầu bằng câu hỏi: “Cùng một đồ thị, ba cách triển khai mất bao lâu?”.
-- Dữ liệu thật Stanford SNAP email-Eu-core gồm 1.005 nút, 25.571 cạnh có hướng và 137 nút cụt không gửi email đi (tệp 192.698 byte trên HDFS).
+- Dữ liệu thật Stanford SNAP email-Eu-core gồm 1.005 nút, 25.571 cạnh có hướng và 137 nút cụt (chiếm 13,6%, điển hình là nút 78 có out=0). Nút 160 có bậc ra lớn nhất là 334.
         </aside>
       </section>
 
-      <!-- ==================== 03 · LÝ THUYẾT PAGERANK & MÔ PHỎNG 3D ==================== -->
+      <!-- ==================== 03 · LÝ THUYẾT PAGERANK & 3D ==================== -->
       <section id="slide-theory">
         <div class="hd">
           <div class="hd-left">
@@ -195,30 +277,44 @@
                     <span class="frac"><span class="n">PR<sub>t</sub>(u)</span><span class="d">out(u)</span></span>
                   </span>
                 </div>
+                <div class="eq-callouts">
+                  <span class="eq-tag" style="background:var(--python-bg);color:var(--python);">Nhảy ngẫu nhiên 15%</span>
+                  <span class="eq-tag" style="background:var(--amber-bg);color:var(--amber-fg);">Hoàn trả 137 nút cụt</span>
+                  <span class="eq-tag" style="background:var(--ok-bg);color:var(--ok);">Truyền theo cạnh 85%</span>
+                </div>
               </div>
 
               <div class="point-list">
                 <div class="point-item">
                   <span class="point-idx" style="background: var(--ok-bg); color: var(--ok);">01</span>
-                  <div>
-                    <h3 style="font-size: 15.5px; margin-bottom: 3px;">Phiếu bầu có trọng&nbsp;số</h3>
-                    <p style="font-size: 14.5px;">Mỗi nút chia đều điểm <span class="code-chip">PR(u)</span> cho toàn bộ <span class="code-chip">out(u)</span> người&nbsp;nhận.</p>
+                  <div style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                      <h3 style="font-size: 15.5px;">Phiếu bầu có trọng&nbsp;số</h3>
+                      <span class="code-chip">PR(u)/out(u)</span>
+                    </div>
+                    <p style="font-size: 14.2px;">Mỗi nút chia đều điểm hiện tại cho toàn bộ người&nbsp;nhận.</p>
                   </div>
                 </div>
 
                 <div class="point-item">
                   <span class="point-idx" style="background: var(--python-bg); color: var(--python);">02</span>
-                  <div>
-                    <h3 style="font-size: 15.5px; margin-bottom: 3px;">Random Surfer (d = 0,85)</h3>
-                    <p style="font-size: 14.5px;">85% đi theo cạnh email, 15% nhảy ngẫu nhiên để tránh bẫy vòng&nbsp;kín.</p>
+                  <div style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                      <h3 style="font-size: 15.5px;">Random Surfer (d = 0,85)</h3>
+                      <span class="code-chip">0,15 / 1.005</span>
+                    </div>
+                    <p style="font-size: 14.2px;">85% đi theo cạnh email, 15% nhảy ngẫu nhiên tránh bẫy vòng&nbsp;kín.</p>
                   </div>
                 </div>
 
                 <div class="point-item">
                   <span class="point-idx" style="background: var(--amber-bg); color: var(--amber-fg);">03</span>
-                  <div>
-                    <h3 style="font-size: 15.5px; margin-bottom: 3px;">Hoàn trả 137 nút cụt (D<sub>t</sub>)</h3>
-                    <p style="font-size: 14.5px;">Gom tổng <span class="code-chip">D<sub>t</sub></span> rồi chia đều <span class="code-chip">d·D<sub>t</sub>/N</span> nhằm bảo toàn <strong>∑&nbsp;PR&nbsp;=&nbsp;1</strong>.</p>
+                  <div style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                      <h3 style="font-size: 15.5px;">Hoàn trả 137 nút cụt (D<sub>t</sub>)</h3>
+                      <span class="code-chip">∑ PR = 1,0</span>
+                    </div>
+                    <p style="font-size: 14.2px;">Gom tổng <span class="code-chip">D<sub>t</sub></span> chia đều <span class="code-chip">d·D<sub>t</sub>/N</span> để không thất thoát&nbsp;hạng.</p>
                   </div>
                 </div>
               </div>
@@ -243,8 +339,8 @@
 
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:50]
-- PageRank không đếm số cạnh đến thuần túy mà truyền uy tín có trọng số: nhận email từ một nút uy tín gửi chọn lọc giá trị hơn nhiều so với nút gửi hàng loạt.
-- Hệ số suy giảm d = 0,85 giúp tránh bẫy vòng kín (spider trap), còn thành phần d·D_t/N hoàn trả điểm của 137 nút cụt để tổng phân phối xác suất luôn bằng 1.
+- PageRank không đếm số cạnh đến thuần túy mà truyền uy tín có trọng số: nhận email từ nút uy tín gửi chọn lọc giá trị hơn nút gửi đại trà.
+- Hệ số suy giảm d = 0,85 tránh bẫy vòng kín; thành phần d·D_t/N hoàn trả điểm của 137 nút cụt để tổng xác suất luôn bằng 1.
         </aside>
       </section>
 
@@ -266,31 +362,28 @@
         <div class="bd">
           <div class="g-46-54" style="flex: 1;">
             <div class="graph-2d-card">
-              <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="mono" style="font-size: 12.5px; font-weight: 700; color: var(--ink);">5 nút · 5 cạnh · 2 nút cụt (D, E)</span>
-                <span style="font-size: 11.5px; color: var(--ink-3);">d = 0,85 · N = 5</span>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                <span class="mono" style="font-size: 12.2px; font-weight: 700; color: var(--ink);">5 nút · 5 cạnh · 2 nút cụt (D, E)</span>
+                <span class="pill pill-gray mono" style="padding:2px 8px;font-size:10.5px;">d = 0,85 · N = 5</span>
               </div>
 
-              <svg viewBox="0 0 420 270" style="width: 100%; height: 245px; display: block;">
+              <svg class="dot-bg" viewBox="0 0 420 270" style="width: 100%; height: 265px; display: block; border: 1px solid var(--hairline);">
                 <defs>
                   <marker id="sg-ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#64748b"/></marker>
                   <marker id="sg-ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
                 </defs>
-                <!-- Directed edges: A->B, A->C, B->C, C->A, C->D -->
                 <path d="M 102 74 L 222 74" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#sg-ar)"/>
                 <path d="M 96 96 Q 130 142 152 162" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#sg-ar)"/>
                 <path d="M 234 96 L 190 158" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#sg-ar)"/>
                 <path d="M 148 176 Q 92 156 80 102" fill="none" stroke="#2563eb" stroke-width="2.1" marker-end="url(#sg-ar-b)"/>
                 <path d="M 200 184 L 296 184" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#sg-ar)"/>
 
-                <!-- Edge split labels -->
-                <text x="162" y="64" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">1/2 PR(A)</text>
+                <text x="162" y="63" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">1/2 PR(A)</text>
                 <text x="144" y="122" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#475569">1/2 PR(A)</text>
-                <text x="234" y="138" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">PR(B)</text>
-                <text x="82" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#2563eb">1/2 PR(C)</text>
-                <text x="248" y="174" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">1/2 PR(C)</text>
+                <text x="235" y="138" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">PR(B)</text>
+                <text x="80" y="156" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#2563eb">1/2 PR(C)</text>
+                <text x="248" y="173" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">1/2 PR(C)</text>
 
-                <!-- Nodes -->
                 <circle id="sg-c-A" cx="76" cy="74" r="24" fill="#eff6ff" stroke="#2563eb" stroke-width="2.2"/>
                 <text x="76" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="#1d4ed8">A</text>
                 <text id="sg-v-A" x="76" y="85" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#1e3a8a">0,200</text>
@@ -314,8 +407,8 @@
                 <text x="352" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">cô lập (-)</text>
               </svg>
 
-              <div class="mono" style="font-size: 11.5px; color: var(--ink-3); border-top: 1px solid var(--hairline); padding-top: 8px;">
-                A→B,C · B→C · C→A,D · D(-) · E(-)
+              <div class="mono" style="font-size: 11px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 7px; padding: 6px 10px; margin-top: 8px; text-align: center;">
+                A: B,C &nbsp;·&nbsp; B: C &nbsp;·&nbsp; C: A,D &nbsp;·&nbsp; D: - &nbsp;·&nbsp; E: -
               </div>
             </div>
 
@@ -375,9 +468,15 @@
                 </tbody>
               </table>
 
-              <div class="panel" style="flex: 1; justify-content: center; gap: 7px;">
-                <div class="mono" id="wk-formula" style="font-size: 12.2px; font-weight: 700; color: var(--python); background: var(--python-bg); padding: 8px 11px; border-radius: 7px; border: 1px solid var(--python-bd);"></div>
-                <p id="wk-note" style="font-size: 14px;"></p>
+              <div class="g2" style="flex: 1;">
+                <div class="panel accent-py" style="justify-content: center; padding: 12px 14px;">
+                  <div class="kicker" style="font-size:10px;">Công thức vòng hiện tại</div>
+                  <div class="mono" id="wk-formula" style="font-size: 11.4px; font-weight: 700; color: var(--python); white-space: pre-line; line-height: 1.52;"></div>
+                </div>
+                <div class="panel accent-hdfs" style="justify-content: center; padding: 12px 14px;">
+                  <div class="kicker" style="font-size:10px;color:var(--hdfs);">Nhận xét hội tụ</div>
+                  <p id="wk-note" style="font-size: 13.4px;"></p>
+                </div>
               </div>
             </div>
           </div>
@@ -386,7 +485,7 @@
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:55]
 - Phép tính tay trên đúng đồ thị mẫu `small_graph.txt` (5 nút, D và E là nút cụt).
-- [Bấm 1 — Vòng 1] Tổng nút cụt D + E = 0,40 nên nền base₁ = 0,098; C tăng vọt lên 0,353; E giảm còn 0,098.
+- [Bấm 1 — Vòng 1] D₀ = 0,40 nên nền base₁ = 0,098; C tăng vọt lên 0,353; E giảm còn 0,098.
 - [Bấm 2 — Vòng 2] A và D nhận uy tín cao từ C nên bật lên 0,227795, C giữ #1 (0,311095) và tổng luôn đúng 1,000000.
         </aside>
       </section>
@@ -410,8 +509,8 @@
         </div>
 
         <div class="bd">
-          <div class="panel" style="padding: 16px 18px;">
-            <svg viewBox="0 0 1140 230" style="width: 100%; height: 226px; display: block;">
+          <div class="panel" style="padding: 14px 18px;">
+            <svg viewBox="0 0 1140 250" style="width: 100%; height: 248px; display: block;">
               <defs>
                 <marker id="ar-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#94a3b8"/></marker>
                 <marker id="ar-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker>
@@ -419,69 +518,90 @@
                 <marker id="ar-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#f59e0b"/></marker>
               </defs>
 
-              <path id="wire-in-map"     d="M 164 102 L 266 102" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
-              <path id="wire-map-shuf-s" d="M 454 78 L 548 78"   fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#ar-b)"/>
-              <path id="wire-map-shuf-c" d="M 454 126 L 548 126" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar-t)"/>
-              <path id="wire-shuf-red"   d="M 722 102 L 806 102" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
-              <path id="wire-red-out"    d="M 994 102 L 1038 102" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-t)"/>
-              <path id="wire-dang-loop"  d="M 900 174 L 900 204 L 360 204 L 360 176" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar-a)"/>
+              <path id="wire-in-map"     d="M 170 108 L 266 108" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
+              <path id="wire-map-shuf-s" d="M 464 82 L 548 82"   fill="none" stroke="#2563eb" stroke-width="2" marker-end="url(#ar-b)"/>
+              <path id="wire-map-shuf-c" d="M 464 134 L 548 134" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar-t)"/>
+              <path id="wire-shuf-red"   d="M 730 108 L 802 108" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
+              <path id="wire-red-out"    d="M 994 108 L 1034 108" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-t)"/>
+              <path id="wire-dang-loop"  d="M 898 188 L 898 222 L 366 222 L 366 190" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar-a)"/>
+              <text x="630" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b54708">Vòng phản hồi DanglingMass (137 nút cụt) truyền sang vòng lặp kế tiếp</text>
 
-              <text x="630" y="221" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b54708">Vòng phản hồi DanglingMass (137 nút cụt) chuyển sang vòng kế tiếp</text>
+              <!-- HDFS Input -->
+              <rect x="10" y="40" width="158" height="136" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+              <text x="89" y="68" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b1220">HDFS Input</text>
+              <text x="89" y="90" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#334155">initial.tsv</text>
+              <rect x="26" y="106" width="126" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+              <text x="89" y="122" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" font-weight="700" fill="#334155">Split 0 · Split 1</text>
+              <text x="89" y="156" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">1.005 dòng nút</text>
 
-              <rect x="10" y="42" width="152" height="120" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
-              <text x="86" y="76" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0b1220">HDFS Input</text>
-              <text x="86" y="99" text-anchor="middle" font-size="11.5" fill="#667085">1.005 nút</text>
-              <text x="86" y="122" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#344054">initial.tsv</text>
-
+              <!-- 1. Map -->
               <g class="svg-node mr-node-group" data-mr-node="map">
-                <rect x="272" y="34" width="180" height="136" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
-                <text x="362" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">1. Map</text>
-                <text x="362" y="88" text-anchor="middle" font-size="11.5" fill="#2563eb">Phát S (cấu trúc)</text>
-                <text x="362" y="109" text-anchor="middle" font-size="11.5" fill="#15803d">Chia C = rank / out</text>
-                <text x="362" y="144" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#344054">26.576 records</text>
+                <rect x="272" y="32" width="190" height="154" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2.6"/>
+                <text x="367" y="62" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0b1220">1. Map Tasks</text>
+                <rect x="288" y="76" width="158" height="24" rx="5" fill="#ffffff" stroke="#bfdbfe"/>
+                <text x="367" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10.8" font-weight="700" fill="#1d4ed8">S: (u, links)</text>
+                <rect x="288" y="108" width="158" height="24" rx="5" fill="#ffffff" stroke="#bbf7d0"/>
+                <text x="367" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10.8" font-weight="700" fill="#15803d">C: (v, rank / out)</text>
+                <text x="367" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#1e3a8a">26.576 records</text>
               </g>
 
+              <!-- 2. Shuffle -->
               <g class="svg-node mr-node-group" data-mr-node="shuffle">
-                <rect x="554" y="34" width="166" height="136" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.4"/>
-                <text x="637" y="64" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">2. Shuffle</text>
-                <text x="637" y="88" text-anchor="middle" font-size="11.5" fill="#344054">Gom theo khóa node</text>
-                <text x="637" y="109" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#667085">hash(node) % 2</text>
-                <text x="637" y="144" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="700" fill="#344054">~860 KB/vòng</text>
+                <rect x="554" y="32" width="174" height="154" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.4"/>
+                <text x="641" y="62" text-anchor="middle" font-size="14.5" font-weight="800" fill="#0b1220">2. Shuffle &amp; Sort</text>
+                <rect x="570" y="76" width="142" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+                <text x="641" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10.8" font-weight="700" fill="#334155">hash(node) % 2</text>
+                <rect x="570" y="108" width="142" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
+                <text x="641" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">0 Failed Shuffles</text>
+                <text x="641" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#334155">~860 KB / vòng</text>
               </g>
 
+              <!-- 3. Reducers -->
               <g class="svg-node mr-node-group" data-mr-node="reduce">
-                <rect x="812" y="34" width="180" height="86" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.4"/>
-                <text x="902" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">3. Two Reducers</text>
-                <text x="902" y="84" text-anchor="middle" font-size="11.5" fill="#344054">Cộng inbound = ∑ C</text>
-                <text x="902" y="104" text-anchor="middle" font-size="11.5" fill="#344054">rank = base + d·inbound</text>
+                <rect x="808" y="32" width="184" height="98" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.4"/>
+                <text x="900" y="59" text-anchor="middle" font-size="14" font-weight="800" fill="#0b1220">3. Two Reducers</text>
+                <rect x="822" y="71" width="74" height="22" rx="5" fill="#fff7ed" stroke="#fed7aa"/>
+                <text x="859" y="86" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#c2410c">Red #0</text>
+                <rect x="904" y="71" width="74" height="22" rx="5" fill="#fff7ed" stroke="#fed7aa"/>
+                <text x="941" y="86" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#c2410c">Red #1</text>
+                <text x="900" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#334155">base + d · ∑ inbound</text>
               </g>
 
+              <!-- 4. Dangling -->
               <g class="svg-node mr-node-group" data-mr-node="dangling">
-                <rect x="812" y="128" width="180" height="42" rx="9" fill="#fffaeb" stroke="#f59e0b" stroke-width="1.6"/>
-                <text x="902" y="153" text-anchor="middle" font-size="12" font-weight="800" fill="#b54708">4. Gom DanglingMass</text>
+                <rect x="808" y="138" width="184" height="48" rx="9" fill="#fffaeb" stroke="#f59e0b" stroke-width="1.6"/>
+                <text x="900" y="160" text-anchor="middle" font-size="12" font-weight="800" fill="#b54708">4. Gom DanglingMass</text>
+                <text x="900" y="176" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#92400e">Counter vs GROUP ALL</text>
               </g>
 
-              <rect x="1044" y="48" width="88" height="108" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
-              <text x="1088" y="88" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">HDFS</text>
-              <text x="1088" y="110" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#0f766e">iter-001</text>
-              <text x="1088" y="132" text-anchor="middle" font-size="10.5" fill="#344054">1.005 nút</text>
+              <!-- HDFS Output -->
+              <rect x="1040" y="40" width="92" height="136" rx="10" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.6"/>
+              <text x="1086" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#0f766e">HDFS</text>
+              <text x="1086" y="94" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#0f766e">iter-001</text>
+              <text x="1086" y="118" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#115e59">part-00000</text>
+              <text x="1086" y="134" text-anchor="middle" font-family="Consolas,monospace" font-size="9.5" fill="#115e59">part-00001</text>
+              <text x="1086" y="158" text-anchor="middle" font-size="10" font-weight="700" fill="#0f766e">1.005 nút</text>
 
-              <circle id="mr-dot-1" cx="164" cy="102" r="5" fill="#0b1220" opacity="0"/>
-              <circle id="mr-dot-2" cx="454" cy="78"  r="5" fill="#2563eb" opacity="0"/>
-              <circle id="mr-dot-3" cx="454" cy="126" r="5" fill="#16a34a" opacity="0"/>
-              <circle id="mr-dot-4" cx="722" cy="102" r="5" fill="#ea580c" opacity="0"/>
-              <circle id="mr-dot-5" cx="994" cy="102" r="5" fill="#0f766e" opacity="0"/>
-              <circle id="mr-dot-6" cx="900" cy="174" r="5" fill="#f59e0b" opacity="0"/>
+              <circle id="mr-dot-1" cx="170" cy="108" r="5" fill="#0b1220" opacity="0"/>
+              <circle id="mr-dot-2" cx="464" cy="82"  r="5" fill="#2563eb" opacity="0"/>
+              <circle id="mr-dot-3" cx="464" cy="134" r="5" fill="#16a34a" opacity="0"/>
+              <circle id="mr-dot-4" cx="730" cy="108" r="5" fill="#ea580c" opacity="0"/>
+              <circle id="mr-dot-5" cx="994" cy="108" r="5" fill="#0f766e" opacity="0"/>
+              <circle id="mr-dot-6" cx="898" cy="188" r="5" fill="#f59e0b" opacity="0"/>
             </svg>
           </div>
 
           <div class="panel" style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: center; flex: 1;">
-            <div>
-              <h3 id="mr-title" style="font-size: 18px; margin-bottom: 6px;"></h3>
-              <p id="mr-desc" style="font-size: 15px;"></p>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span class="pill pill-gray mono" style="font-size:10.5px;">1.005 in → 26.576 map → 1.005 out</span>
+                <span style="font-size:11.5px;color:var(--ink-3);">(Click từng khối SVG để xem)</span>
+              </div>
+              <h3 id="mr-title" style="font-size: 17.5px;"></h3>
+              <p id="mr-desc" style="font-size: 14.5px;"></p>
             </div>
             <div class="app-win" style="box-shadow: none;">
-              <div class="wt-body" style="padding: 12px 14px; font-size: 12px; line-height: 1.52;" id="mr-code"></div>
+              <div class="wt-body" style="padding: 12px 14px; font-size: 11.8px; line-height: 1.52;" id="mr-code"></div>
             </div>
           </div>
         </div>
@@ -492,7 +612,7 @@
         </aside>
       </section>
 
-      <!-- ==================== 06 · MÃ NGUỒN & DAG YARN (MOVED BEFORE DEMO, SPOILER-FREE) ==================== -->
+      <!-- ==================== 06 · HYPER-AUTHENTIC VS CODE IDE + YARN DAG ==================== -->
       <section>
         <div class="hd">
           <div class="hd-left">
@@ -507,32 +627,51 @@
               <div class="win-bar">
                 <div class="win-left">
                   <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
-                  <span class="mono" style="font-size: 11.5px; color: #94a3b8;" id="vsc-meta"></span>
+                  <span class="mono" style="font-size: 11.2px; color: #94a3b8;" id="vsc-meta"></span>
                 </div>
-                <span style="font-size: 11px; color: #fbbf24; font-weight: 700;">Dòng vàng: gom DanglingMass</span>
+                <span style="font-size: 10.5px; color: #fbbf24; font-weight: 700;">Dòng vàng: DanglingMass</span>
               </div>
 
-              <div class="vsc-tabs">
-                <button class="vsc-tab active" data-tech="python"><img src="assets/logos/python.svg" alt="Python" class="logo sm" /> mapper + reducer.py</button>
-                <button class="vsc-tab" data-tech="java"><img src="assets/logos/java.svg" alt="Java" class="logo sm" /> PageRank.java</button>
-                <button class="vsc-tab" data-tech="pig"><span class="logo-pig-wrap sm"><img src="assets/logos/apache.svg" alt="Apache Pig" /></span> iterate.pig</button>
+              <div class="vsc-shell">
+                <div class="vsc-activity" aria-hidden="true">
+                  <svg class="act" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M6 9v6a3 3 0 0 0 3 3h6"/></svg>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                </div>
+                <div class="vsc-main">
+                  <div class="vsc-tabs">
+                    <button class="vsc-tab active" data-tech="python"><img src="assets/logos/python.svg" alt="Python" class="logo xs" /> mapper + reducer.py</button>
+                    <button class="vsc-tab" data-tech="java"><img src="assets/logos/java.svg" alt="Java" class="logo xs" /> PageRank.java</button>
+                    <button class="vsc-tab" data-tech="pig"><span class="logo-pig-wrap sm"><img src="assets/logos/apache.svg" alt="Apache Pig" /></span> iterate.pig</button>
+                  </div>
+                  <div class="vsc-code" id="vsc-code"></div>
+                  <div class="vsc-statusbar">
+                    <span>main · UTF-8 · LF</span>
+                    <span id="vsc-lang">Python 3</span>
+                  </div>
+                </div>
               </div>
-
-              <div class="vsc-code" id="vsc-code"></div>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <div class="panel" style="padding: 14px 16px;">
+            <div style="display: flex; flex-direction: column; gap: 11px;">
+              <div class="panel" style="padding: 13px 15px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <span style="font-size: 14.5px; font-weight: 800;">Kế hoạch job YARN (2&nbsp;vòng)</span>
+                  <span style="font-size: 14px; font-weight: 800;">Kế hoạch job YARN (2&nbsp;vòng)</span>
                   <span class="pill pill-py" id="vsc-badge"></span>
                 </div>
                 <div id="vsc-dag"></div>
               </div>
 
-              <div class="panel" style="flex: 1; justify-content: center;">
-                <h3 style="font-size: 16px;">Đặc điểm triển&nbsp;khai</h3>
-                <ul id="vsc-points" style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px;"></ul>
+              <div class="dag-stat-strip">
+                <div class="dag-stat"><strong id="ds-loc">44 dòng</strong><span>Mã nguồn</span></div>
+                <div class="dag-stat"><strong id="ds-dm">Counter</strong><span>Gom Dangling</span></div>
+                <div class="dag-stat"><strong id="ds-jobs">2 job</strong><span>Tổng YARN</span></div>
+              </div>
+
+              <div class="panel" style="flex: 1; justify-content: center; padding: 13px 16px;">
+                <h3 style="font-size: 15.5px;">Đặc điểm triển&nbsp;khai</h3>
+                <ul id="vsc-points" style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px;"></ul>
               </div>
             </div>
           </div>
@@ -540,12 +679,12 @@
 
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:55]
-- Đặt slide này ngay trước phần Demo để hiểu trước vì sao khi chạy YARN sẽ xuất hiện 2 job cho Python, 2 job cho Java và 4 job cho Apache Pig.
+- Đặt slide này trước phần Demo để hiểu trước vì sao khi chạy YARN sẽ xuất hiện 2 job cho Python, 2 job cho Java và 4 job cho Apache Pig.
 - Python (44 dòng) và Java (90 dòng) gom `DanglingMass` qua Counter trong 1 job/vòng; Pig (21 dòng) dùng `GROUP dangling ALL` nên buộc sinh 2 job nối tiếp mỗi vòng.
         </aside>
       </section>
 
-      <!-- ==================== 07 · DOCKER DESKTOP & HẠ TẦNG ==================== -->
+      <!-- ==================== 07 · HYPER-AUTHENTIC DOCKER DESKTOP ==================== -->
       <section id="slide-docker">
         <div class="hd">
           <div class="hd-left">
@@ -564,9 +703,13 @@
                 <div class="win-left">
                   <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
                   <img src="assets/logos/docker.svg" alt="Docker" class="logo sm" />
-                  <span style="font-size: 12.5px; font-weight: 700; color: #f8fafc;">Docker Desktop — pagerank-bigdata</span>
+                  <span style="font-size: 12.2px; font-weight: 700; color: #f8fafc;">Docker Desktop — pagerank-bigdata</span>
                 </div>
-                <span class="mono" style="font-size: 11px; color: #4ade80;">8 / 8 Running</span>
+                <span class="mono" style="font-size: 11px; color: #4ade80;">● 8 / 8 Running</span>
+              </div>
+              <div class="dk-toolbar">
+                <div class="dk-search">Search containers...</div>
+                <span class="mono" style="font-size:10.5px;color:#64748b;">Engine 27.x · Linux Containers</span>
               </div>
 
               <div class="docker-layout">
@@ -574,50 +717,55 @@
                   <button class="ds-item active" data-dk-filter="all"><span>Tất cả</span><span class="mono">8</span></button>
                   <button class="ds-item" data-dk-filter="hdfs"><span>HDFS</span><span class="mono">4</span></button>
                   <button class="ds-item" data-dk-filter="yarn"><span>YARN</span><span class="mono">5</span></button>
-                  <div style="margin-top: auto; padding: 8px; border-radius: 7px; background: #111827; font-family: var(--mono); font-size: 10.5px; color: #94a3b8; line-height: 1.5;">
+                  <div style="margin-top: auto; padding: 8px; border-radius: 7px; background: #111827; font-family: var(--mono); font-size: 10.2px; color: #94a3b8; line-height: 1.5;">
                     <div style="color:#f8fafc;font-weight:700;margin-bottom:3px;">hadoop.env</div>
                     repl = 2<br/>NM = 1280 MB<br/>Task = 512 MB<br/>vmem = false
                   </div>
                 </div>
 
                 <div class="docker-list">
-                  <button class="dk-row" data-dk="namenode"><span class="dk-dot"></span><span class="dk-name">namenode</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">:19870</span></button>
-                  <button class="dk-row" data-dk="datanode1"><span class="dk-dot"></span><span class="dk-name">datanode1</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">replica #1</span></button>
-                  <button class="dk-row" data-dk="datanode2"><span class="dk-dot"></span><span class="dk-name">datanode2</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">replica #2</span></button>
-                  <button class="dk-row selected" data-dk="resourcemanager"><span class="dk-dot"></span><span class="dk-name">resourcemanager</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">:18088</span></button>
-                  <button class="dk-row" data-dk="nodemanager1"><span class="dk-dot"></span><span class="dk-name">nodemanager1</span><span class="dk-img">pagerank-worker:3.4.2</span><span class="dk-port">1280M·2vC</span></button>
-                  <button class="dk-row" data-dk="nodemanager2"><span class="dk-dot"></span><span class="dk-name">nodemanager2</span><span class="dk-img">pagerank-worker:3.4.2</span><span class="dk-port">1280M·2vC</span></button>
-                  <button class="dk-row" data-dk="historyserver"><span class="dk-dot"></span><span class="dk-name">historyserver</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-port">:19888</span></button>
-                  <button class="dk-row" data-dk="client"><span class="dk-dot"></span><span class="dk-name">client</span><span class="dk-img">pagerank-client:3.4.2</span><span class="dk-port">/work:ro</span></button>
+                  <div class="dk-col-hd"><span></span><span>Name</span><span>Image</span><span>Status</span><span style="text-align:right;">Port(s)</span></div>
+                  <button class="dk-row" data-dk="namenode"><span class="dk-dot"></span><span class="dk-name">namenode</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-st">Healthy</span><span class="dk-port">:19870</span></button>
+                  <button class="dk-row" data-dk="datanode1"><span class="dk-dot"></span><span class="dk-name">datanode1</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-st">Running</span><span class="dk-port">replica #1</span></button>
+                  <button class="dk-row" data-dk="datanode2"><span class="dk-dot"></span><span class="dk-name">datanode2</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-st">Running</span><span class="dk-port">replica #2</span></button>
+                  <button class="dk-row selected" data-dk="resourcemanager"><span class="dk-dot"></span><span class="dk-name">resourcemanager</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-st">Healthy</span><span class="dk-port">:18088</span></button>
+                  <button class="dk-row" data-dk="nodemanager1"><span class="dk-dot"></span><span class="dk-name">nodemanager1</span><span class="dk-img">pagerank-worker:3.4.2</span><span class="dk-st">Running</span><span class="dk-port">1280M·2vC</span></button>
+                  <button class="dk-row" data-dk="nodemanager2"><span class="dk-dot"></span><span class="dk-name">nodemanager2</span><span class="dk-img">pagerank-worker:3.4.2</span><span class="dk-st">Running</span><span class="dk-port">1280M·2vC</span></button>
+                  <button class="dk-row" data-dk="historyserver"><span class="dk-dot"></span><span class="dk-name">historyserver</span><span class="dk-img">apache/hadoop:3.4.2</span><span class="dk-st">Healthy</span><span class="dk-port">:19888</span></button>
+                  <button class="dk-row" data-dk="client"><span class="dk-dot"></span><span class="dk-name">client</span><span class="dk-img">pagerank-client:3.4.2</span><span class="dk-st">Running</span><span class="dk-port">/work:ro</span></button>
                 </div>
               </div>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-              <div class="panel" style="flex: 1;">
+            <div style="display: flex; flex-direction: column; gap: 11px;">
+              <div class="panel" style="flex: 1; padding: 14px 16px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <h3 id="dk-insp-name" class="mono" style="font-size: 21px;">resourcemanager</h3>
+                  <h3 id="dk-insp-name" class="mono" style="font-size: 20px;">resourcemanager</h3>
                   <span class="pill pill-py" id="dk-insp-role">YARN Master</span>
                 </div>
-                <div style="display: grid; grid-template-columns: 92px 1fr; gap: 6px 10px; font-size: 13px; background: var(--canvas); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--hairline);">
+                <div style="display: grid; grid-template-columns: 88px 1fr; gap: 5px 10px; font-size: 12.6px; background: var(--canvas); padding: 9px 11px; border-radius: 8px; border: 1px solid var(--hairline);">
                   <span style="color: var(--ink-3); font-weight: 600;">Image</span><span class="mono" id="dk-insp-img" style="font-weight: 600;"></span>
                   <span style="color: var(--ink-3); font-weight: 600;">Cổng</span><span class="mono" id="dk-insp-port" style="font-weight: 600;"></span>
                   <span style="color: var(--ink-3); font-weight: 600;">Tài nguyên</span><span class="mono" id="dk-insp-mem" style="font-weight: 600;"></span>
                 </div>
-                <p id="dk-insp-note" style="font-size: 14px;"></p>
+                <p id="dk-insp-note" style="font-size: 13.6px;"></p>
               </div>
 
-              <div class="panel" style="gap: 8px; padding: 14px 16px;">
-                <div style="display: flex; justify-content: space-between; font-size: 13px; font-weight: 700;">
-                  <span>Phân bổ RAM mỗi NodeManager (1.280&nbsp;MB)</span>
-                  <span class="mono" style="color: var(--ink-3);">Toàn cụm: 2.560&nbsp;MB · 4&nbsp;vC</span>
+              <div class="panel" style="gap: 7px; padding: 12px 15px;">
+                <div style="display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700;">
+                  <span>RAM mỗi NodeManager (1.280&nbsp;MB)</span>
+                  <span class="mono" style="color: var(--ink-3);">Cụm: 2.560&nbsp;MB · 4&nbsp;vC</span>
                 </div>
                 <div class="ram-track">
-                  <div class="ram-part" style="width: 40%; background: var(--python);">AM / Map · 512M</div>
+                  <div class="ram-part" style="width: 40%; background: var(--python);">AM/Map · 512M</div>
                   <div class="ram-part" style="width: 40%; background: var(--java);">Reduce · 512M</div>
                   <div class="ram-part" style="width: 20%; background: #94a3b8;">256M</div>
                 </div>
-                <div class="mono" style="font-size: 11.5px; color: var(--ink-3);">PS E:\PageRank-BigData&gt; docker compose up -d --build --wait</div>
+                <div class="setup-check">
+                  <div><span class="wt-ok">✓</span> docker compose up -d --build --wait</div>
+                  <div><span class="wt-ok">✓</span> hdfs dfsadmin -safemode wait</div>
+                  <div><span class="wt-ok">✓</span> yarn node -list <span class="wt-d">(2 RUNNING)</span></div>
+                </div>
               </div>
             </div>
           </div>
@@ -626,11 +774,11 @@
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 0:45]
 - Chào thầy và các bạn, em là Hà Quốc Việt. Cụm Hadoop 3.4.2 dựng bằng Docker Compose gồm 8 container: NameNode, 2 DataNode (repl=2), ResourceManager, 2 NodeManager (1.280 MB RAM, 2 vCore mỗi node), HistoryServer và client.
-- Tiếp theo là chuỗi 4 bước Demo tái hiện nguyên trạng lượt chạy đã hoàn tất `email-eu-core-bench01`.
+- Góc phải dưới liệt kê đúng 3 lệnh kiểm tra sẵn sàng trước khi nạp dữ liệu HDFS.
         </aside>
       </section>
 
-      <!-- ==================== 08 · DEMO 1: DỮ LIỆU ĐÃ VÀO HDFS ==================== -->
+      <!-- ==================== 08 · DEMO 1: HDFS (ZERO SCROLLBAR + DETAILED UI) ==================== -->
       <section id="slide-hdfs">
         <span class="fragment frag-trigger"></span>
         <span class="fragment frag-trigger"></span>
@@ -664,50 +812,57 @@
               <div class="win-bar">
                 <div class="win-left">
                   <img src="assets/logos/hadoop.svg" alt="Hadoop" class="logo sm" />
-                  <span style="font-size: 12.5px; font-weight: 800;">HDFS NameNode Overview</span>
+                  <span style="font-size: 12.2px; font-weight: 800;">HDFS NameNode Web UI</span>
                 </div>
                 <span class="win-url">localhost:19870</span>
               </div>
+              <div class="ui-nav"><span class="active">Overview</span><span>Datanodes</span><span>Utilities</span></div>
 
               <div class="hdfs-ui-grid">
                 <div class="hui-stat"><div class="hui-v">192.698 B</div><div class="hui-k">Dung lượng&nbsp;tệp</div></div>
-                <div class="hui-stat"><div class="hui-v">1 Block</div><div class="hui-k">Tổng số&nbsp;block</div></div>
-                <div class="hui-stat"><div class="hui-v" style="color: var(--hdfs);">2 Live</div><div class="hui-k">DataNodes hoạt&nbsp;động</div></div>
+                <div class="hui-stat"><div class="hui-v">1 Block</div><div class="hui-k">blk_1073741825</div></div>
+                <div class="hui-stat"><div class="hui-v" style="color: var(--hdfs);">2 Live</div><div class="hui-k">DataNodes sống</div></div>
               </div>
 
-              <div style="padding: 4px 14px 8px 14px; display: flex; align-items: center; justify-content: space-between;">
-                <span class="mono" style="font-size: 11.5px; color: var(--ink-2);">/data/pagerank/snap/email-Eu-core.txt</span>
-                <span class="pill pill-gray" id="hui-status">Chờ lệnh kiểm tra</span>
+              <div style="padding: 2px 14px 4px 14px; display: flex; align-items: center; justify-content: space-between;">
+                <span class="mono" style="font-size: 11px; color: var(--ink-2);">/data/pagerank/snap/email-Eu-core.txt</span>
+                <span class="pill pill-gray" id="hui-status" style="font-size:10.8px;padding:2px 8px;">Chờ lệnh kiểm tra</span>
               </div>
 
-              <div style="padding: 8px 14px 14px 14px; flex: 1; display: flex; align-items: center;">
-                <svg viewBox="0 0 490 200" style="width: 100%; height: 190px; display: block;">
-                  <defs>
-                    <marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0f766e"/></marker>
-                  </defs>
-                  <path id="hdfs-wire-1"  d="M 118 100 L 178 100" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ha)"/>
-                  <path id="hdfs-wire-2a" d="M 294 86 C 328 86, 332 52, 354 52" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ha)"/>
-                  <path id="hdfs-wire-2b" d="M 294 114 C 328 114, 332 148, 354 148" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ha)"/>
+              <table class="dn-mini-tbl">
+                <thead><tr><th>DataNode</th><th>Trạng thái</th><th>Block</th><th style="text-align:right;">Replica</th></tr></thead>
+                <tbody>
+                  <tr><td>datanode1:9866</td><td style="color:var(--ok);font-weight:700;">In Service</td><td>blk_1073741825</td><td style="text-align:right;">#1</td></tr>
+                  <tr><td>datanode2:9866</td><td style="color:var(--ok);font-weight:700;">In Service</td><td>blk_1073741825</td><td style="text-align:right;">#2</td></tr>
+                </tbody>
+              </table>
 
-                  <rect id="h-box-ps" x="6" y="68" width="110" height="64" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
-                  <text x="61" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">PowerShell</text>
-                  <text x="61" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#667085">client exec</text>
+              <div style="padding: 6px 14px 10px 14px; flex: 1; display: flex; align-items: center;">
+                <svg viewBox="0 0 490 156" style="width: 100%; height: 152px; display: block;">
+                  <defs><marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#0f766e"/></marker></defs>
+                  <path id="hdfs-wire-1"  d="M 118 78 L 178 78" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ha)"/>
+                  <path id="hdfs-wire-2a" d="M 294 66 C 328 66, 332 38, 354 38" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ha)"/>
+                  <path id="hdfs-wire-2b" d="M 294 90 C 328 90, 332 118, 354 118" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ha)"/>
 
-                  <rect id="h-box-nn" x="184" y="68" width="108" height="64" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
-                  <text x="238" y="96" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">NameNode</text>
-                  <text x="238" y="114" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#667085">:8020</text>
+                  <rect id="h-box-ps" x="6" y="48" width="110" height="60" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="61" y="75" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">PowerShell</text>
+                  <text x="61" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#667085">client exec</text>
 
-                  <rect id="h-box-dn1" x="360" y="22" width="124" height="60" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
-                  <text x="422" y="48" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">datanode1</text>
-                  <text x="422" y="66" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#0f766e">Replica #1</text>
+                  <rect id="h-box-nn" x="184" y="48" width="108" height="60" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="238" y="75" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">NameNode</text>
+                  <text x="238" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#667085">:8020</text>
 
-                  <rect id="h-box-dn2" x="360" y="118" width="124" height="60" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
-                  <text x="422" y="144" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">datanode2</text>
-                  <text x="422" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#0f766e">Replica #2</text>
+                  <rect id="h-box-dn1" x="360" y="10" width="124" height="54" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="422" y="34" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">datanode1</text>
+                  <text x="422" y="50" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#0f766e">Replica #1</text>
 
-                  <circle id="hdfs-dot-1" cx="118" cy="100" r="5" fill="#2563eb" opacity="0"/>
-                  <circle id="hdfs-dot-2" cx="294" cy="86"  r="5" fill="#0f766e" opacity="0"/>
-                  <circle id="hdfs-dot-3" cx="294" cy="114" r="5" fill="#0f766e" opacity="0"/>
+                  <rect id="h-box-dn2" x="360" y="92" width="124" height="54" rx="9" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
+                  <text x="422" y="116" text-anchor="middle" font-size="12" font-weight="800" fill="#0b1220">datanode2</text>
+                  <text x="422" y="132" text-anchor="middle" font-family="Consolas,monospace" font-size="10" fill="#0f766e">Replica #2</text>
+
+                  <circle id="hdfs-dot-1" cx="118" cy="78" r="5" fill="#2563eb" opacity="0"/>
+                  <circle id="hdfs-dot-2" cx="294" cy="66" r="5" fill="#0f766e" opacity="0"/>
+                  <circle id="hdfs-dot-3" cx="294" cy="90" r="5" fill="#0f766e" opacity="0"/>
                 </svg>
               </div>
             </div>
@@ -722,7 +877,7 @@
         </aside>
       </section>
 
-      <!-- ==================== 09 · DEMO 2: TIẾN HÓA INPUT → OUTPUT 4 CỘT (NO SPOILERS) ==================== -->
+      <!-- ==================== 09 · DEMO 2: 4-COLUMN DATA EVOLUTION (WITH ARROWS & TOKENS) ==================== -->
       <section id="slide-lineage">
         <span class="fragment frag-trigger"></span>
         <span class="fragment frag-trigger"></span>
@@ -739,62 +894,74 @@
         </div>
 
         <div class="bd">
-          <div class="g4" style="flex: 1; min-height: 0;">
+          <div class="g4-evo" style="flex: 1; min-height: 0;">
             <div class="evo-card active" data-evo="0">
               <div class="evo-step"><span>01 · RAW</span><span>EDGE LIST</span></div>
-              <h3 style="font-size: 16px;">1. Input thô</h3>
-              <div class="evo-code">0 1
-0 5
-12 78
-160 2
-...
-(25.571 cạnh)</div>
+              <h3 style="font-size: 15.5px;">1. Input thô</h3>
+              <span class="evo-meta">25.571 dòng · 192,7 KB</span>
+              <div class="evo-code">0   1
+0   5
+12  <span class="ev-dang">78</span>
+<span class="ev-val">160</span> 2
+<span class="ev-tab"># cặp "nguồn đích"</span></div>
               <div class="evo-path">dataset/email-Eu-core.txt</div>
             </div>
 
+            <div class="evo-arrow">→</div>
+
             <div class="evo-card" data-evo="1">
               <div class="evo-step"><span>02 · INIT</span><span>3-COL TSV</span></div>
-              <h3 style="font-size: 16px;">2. Tiền xử lý <span class="mono" style="font-size: 14px;">run.py</span></h3>
-              <div class="evo-code">0   \t 0.000995 \t 1,5,17...
-78  \t 0.000995 \t -
-160 \t 0.000995 \t 2,3,4...</div>
+              <h3 style="font-size: 15.5px;">2. Tiền xử lý <span class="mono" style="font-size: 13.5px;">run.py</span></h3>
+              <span class="evo-meta">1.005 dòng · 127 KB</span>
+              <div class="evo-code">0  <span class="ev-tab">\t</span><span class="ev-val">0.000995</span><span class="ev-tab">\t</span>1,5,17...
+<span class="ev-dang">78</span> <span class="ev-tab">\t</span><span class="ev-val">0.000995</span><span class="ev-tab">\t</span><span class="ev-dang">-</span>
+<span class="ev-val">160</span><span class="ev-tab">\t</span><span class="ev-val">0.000995</span><span class="ev-tab">\t</span>2,3,4...
+<span class="ev-tab"># điểm ban đầu 1/1005</span></div>
               <div class="evo-path">.../initial.tsv (1.005 nút)</div>
             </div>
 
+            <div class="evo-arrow">→</div>
+
             <div class="evo-card" data-evo="2">
               <div class="evo-step"><span>03 · YARN</span><span>SHUFFLE</span></div>
-              <h3 style="font-size: 16px;">3. Map → Shuffle</h3>
-              <div class="evo-code">160 \t S \t 2,3,4...
-2   \t C \t 0.000003
+              <h3 style="font-size: 15.5px;">3. Map → Shuffle</h3>
+              <span class="evo-meta">26.576 rec · 878 KB</span>
+              <div class="evo-code"><span class="ev-val">160</span><span class="ev-tab">\t</span><span class="ev-tag">S</span><span class="ev-tab">\t</span>2,3,4...
+2  <span class="ev-tab">\t</span><span class="ev-ok">C</span><span class="ev-tab">\t</span>0.000003
 ...
-Counter: DanglingMass</div>
-              <div class="evo-path">YARN · 26.576 rec · 2R</div>
+<span class="ev-dang">Counter: DanglingMass</span>
+<span class="ev-tab"># trung gian trên YARN</span></div>
+              <div class="evo-path">YARN · 2 Map → 2 Reduce</div>
             </div>
+
+            <div class="evo-arrow">→</div>
 
             <div class="evo-card" data-evo="3">
               <div class="evo-step"><span>04 · OUTPUT</span><span>3-COL TSV</span></div>
-              <h3 style="font-size: 16px;">4. Đầu ra&nbsp;HDFS</h3>
-              <div class="evo-code">160 \t rank₂ \t 2,3,4...
-0   \t rank₂ \t 1,5,17...
-78  \t rank₂ \t -
-(giữ nguyên 3 cột TSV)</div>
+              <h3 style="font-size: 15.5px;">4. Đầu ra&nbsp;HDFS</h3>
+              <span class="evo-meta">1.005 dòng · 122 KB</span>
+              <div class="evo-code"><span class="ev-val">160</span><span class="ev-tab">\t</span><span class="ev-ok">rank₂</span><span class="ev-tab">\t</span>2,3,4...
+0  <span class="ev-tab">\t</span><span class="ev-ok">rank₂</span><span class="ev-tab">\t</span>1,5,17...
+<span class="ev-dang">78</span> <span class="ev-tab">\t</span><span class="ev-ok">rank₂</span><span class="ev-tab">\t</span><span class="ev-dang">-</span>
+<span class="ev-tab"># giữ nguyên 3 cột TSV</span></div>
               <div class="evo-path">.../iter-002/part-0000*</div>
             </div>
           </div>
 
-          <div class="panel" style="padding: 13px 18px; border-left: 4px solid var(--python);">
-            <p id="evo-note" style="font-size: 14.5px; color: var(--ink); font-weight: 600;"></p>
+          <div class="panel" style="padding: 13px 18px; border-left: 4px solid var(--python); flex-direction: row; align-items: center; justify-content: space-between; gap: 16px;">
+            <p id="evo-note" style="font-size: 14px; color: var(--ink); font-weight: 600; flex: 1;"></p>
+            <span class="pill pill-gray mono" style="font-size:10.8px;">Không lộ kết quả giây</span>
           </div>
         </div>
 
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 0:50]
-- Đặt cả 4 dạng dữ liệu cạnh nhau giúp khán giả thấy ngay sự chuyển hóa của cùng 3 nút thật (`0`, nút cụt `78` có `-`, và Hub `160`) mà không làm lộ trước số giây benchmark ở bước sau.
-- Lưu ý rõ ở cột 3: đây là dữ liệu trung gian Map → Shuffle (nhãn `S` và `C`), còn đầu ra HDFS cột 4 giữ nguyên chuẩn 3 cột TSV giống `initial.tsv` để vòng sau đọc tiếp được ngay.
+- Đặt 4 cột cạnh nhau giúp khán giả thấy ngay sự tiến hóa của cùng 3 nút thật (`0`, nút cụt `78` có `-`, và Hub `160`) mà không lộ trước số giây benchmark ở bước sau.
+- Cột 3 là dữ liệu trung gian Map → Shuffle (nhãn `S` và `C`), còn cột 4 giữ đúng định dạng 3 cột TSV giống `initial.tsv` để vòng lặp tiếp theo đọc trực tiếp.
         </aside>
       </section>
 
-      <!-- ==================== 10 · DEMO 3: CHẠY BENCHMARK.PS1 & YARN ==================== -->
+      <!-- ==================== 10 · DEMO 3: POWERSHELL & YARN (ZERO SCROLLBAR) ==================== -->
       <section id="slide-yarn">
         <span class="fragment frag-trigger"></span>
         <span class="fragment frag-trigger"></span>
@@ -824,17 +991,18 @@ Counter: DanglingMass</div>
                 </div>
                 <span class="term-status" id="ts-yarn"><span class="ts-dot"></span><span class="ts-txt">Sẵn sàng</span></span>
               </div>
-              <div class="wt-body" id="wt-yarn" style="font-size: 11.6px; line-height: 1.46;"></div>
+              <div class="wt-body" id="wt-yarn" style="font-size: 11.2px; line-height: 1.38; padding: 9px 13px;"></div>
             </div>
 
             <div class="app-win light">
               <div class="win-bar">
                 <div class="win-left">
                   <img src="assets/logos/hadoop.svg" alt="YARN" class="logo sm" />
-                  <span style="font-size: 12.5px; font-weight: 800;">YARN ResourceManager</span>
+                  <span style="font-size: 12.2px; font-weight: 800;">YARN ResourceManager</span>
                 </div>
                 <span class="win-url">localhost:18088/cluster</span>
               </div>
+              <div class="ui-nav"><span>Cluster</span><span class="active">Applications</span><span>Nodes</span></div>
 
               <div class="yarn-stats">
                 <div class="ys-box"><div class="ys-v">2 Active</div><div class="ys-k">NodeManagers</div></div>
@@ -870,6 +1038,11 @@ Counter: DanglingMass</div>
                   <div class="p-track"><div class="p-fill pig" id="bar-pig"></div></div>
                   <div class="ya-meta"><span id="meta-pig">Chờ sau Java MapReduce</span><span>4 job · 1R+2R</span></div>
                 </div>
+              </div>
+
+              <div class="nm-strip">
+                <div class="nm-box"><span>nodemanager1</span><strong id="nm1-load">0 / 1280 MB</strong></div>
+                <div class="nm-box"><span>nodemanager2</span><strong id="nm2-load">0 / 1280 MB</strong></div>
               </div>
 
               <div class="gantt">
@@ -908,14 +1081,14 @@ Counter: DanglingMass</div>
 
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 1:15]
-- [Bấm 1] Gõ lệnh `.\benchmark.ps1` → Python vòng 1 đổ từng mốc log thật (`map 0% → 50% → 100% → reduce 100%`) đồng bộ trực tiếp với thanh tiến trình YARN.
+- [Bấm 1] Gõ lệnh `.\benchmark.ps1` → Python vòng 1 đổ từng mốc log thật (`map 0% → 50% → 100% → reduce 100%`) đồng bộ trực tiếp với thanh tiến trình YARN và RAM 2 NodeManager.
 - [Bấm 2] Python xong vòng 2 → 86,9 giây.
 - [Bấm 3] Java chạy 2 job (`_0003`, `_0004`, mỗi job 23s) → 59,0 giây (nhanh nhất).
 - [Bấm 4] Apache Pig chạy 4 job nối tiếp (`_0005→_0006` và `_0007→_0008`) → 135,6 giây, lưu tệp `timings.csv`.
         </aside>
       </section>
 
-      <!-- ==================== 11 · DEMO 4: MỞ TIMINGS.CSV & BIỂU ĐỒ CHÍNH ==================== -->
+      <!-- ==================== 11 · DEMO 4: TIMINGS.CSV (ZERO SCROLLBAR!) & CHART ==================== -->
       <section id="slide-results">
         <span class="fragment frag-trigger"></span>
         <span class="fragment frag-trigger"></span>
@@ -933,7 +1106,7 @@ Counter: DanglingMass</div>
         </div>
 
         <div class="bd">
-          <div class="app-win" style="flex: 0 0 185px;">
+          <div class="app-win" style="flex: 0 0 auto;">
             <div class="win-bar">
               <div class="win-left">
                 <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
@@ -941,13 +1114,13 @@ Counter: DanglingMass</div>
               </div>
               <span class="term-status" id="ts-results"><span class="ts-dot"></span><span class="ts-txt">Sẵn sàng</span></span>
             </div>
-            <div class="wt-body" id="wt-results" style="padding: 10px 15px; font-size: 12px; line-height: 1.44;"></div>
+            <div class="wt-body" id="wt-results" style="padding: 9px 14px; font-size: 11.8px; line-height: 1.42;"></div>
           </div>
 
           <div class="chart-surface" id="res-chart-box" style="flex: 1; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
             <div style="display: flex; align-items: baseline; justify-content: space-between;">
               <h3 style="font-size: 18px;">Thời gian 2 vòng trên YARN (<span class="mono">MapReduceSeconds</span>)</h3>
-              <span style="font-size: 12.5px; color: var(--ink-3); font-weight: 600;">Đơn vị: giây · Bắt đầu từ&nbsp;0</span>
+              <span style="font-size: 12.2px; color: var(--ink-3); font-weight: 600;">Đơn vị: giây · Bắt đầu từ&nbsp;0</span>
             </div>
 
             <div class="bar-list">
@@ -958,7 +1131,8 @@ Counter: DanglingMass</div>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill java" data-w="39.33%" style="width: 0%;"><span id="c-java">0,0 s</span></div>
-                  <span class="bar-note" style="color: var(--java);">59,0 giây · 1,00×</span>
+                  <span class="bar-note" style="color: var(--java);">59,0 s</span>
+                  <span class="delta-pill pill-ok">Nhanh nhất</span>
                 </div>
               </div>
 
@@ -969,7 +1143,8 @@ Counter: DanglingMass</div>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill python" data-w="57.93%" style="width: 0%;"><span id="c-py">0,0 s</span></div>
-                  <span class="bar-note" style="color: var(--python);">86,9 giây · 1,47×</span>
+                  <span class="bar-note" style="color: var(--python);">86,9 s</span>
+                  <span class="delta-pill pill-py">+27,9 s (+47%)</span>
                 </div>
               </div>
 
@@ -980,7 +1155,8 @@ Counter: DanglingMass</div>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill pig" data-w="90.40%" style="width: 0%;"><span id="c-pig">0,0 s</span></div>
-                  <span class="bar-note" style="color: var(--pig);">135,6 giây · 2,30×</span>
+                  <span class="bar-note" style="color: var(--pig);">135,6 s</span>
+                  <span class="delta-pill pill-pig">+76,6 s (+130%)</span>
                 </div>
               </div>
             </div>
@@ -989,13 +1165,19 @@ Counter: DanglingMass</div>
               <span></span>
               <div class="ticks"><span>0 s</span><span>30 s</span><span>60 s</span><span>90 s</span><span>120 s</span><span>150 s</span></div>
             </div>
+
+            <div class="chart-foot-strip">
+              <div class="cfs-item"><span>Nhanh nhất (YARN)</span><strong style="color:var(--java);">Java 59,0 s</strong></div>
+              <div class="cfs-item"><span>Tổng lệnh client</span><strong>75,3–147,5 s</strong></div>
+              <div class="cfs-item"><span>Cấu hình chung</span><strong>2 vòng · d=0,85 · 2R</strong></div>
+            </div>
           </div>
         </div>
 
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 0:50]
-- [Bấm 1] Gõ `Import-Csv ".\benchmarks\email-eu-core-bench01\timings.csv" | Format-Table` → đổ tuần tự 3 dòng kết quả thật.
-- [Bấm 2] Biểu đồ thanh ngang từ 0 (đơn vị giây): Java 59,0s, Python 86,9s (1,47×), Apache Pig 135,6s (2,30×). Mời Nguyễn Huy Quang trình bày Phần 3.
+- [Bấm 1] Gõ `Import-Csv ".\benchmarks\email-eu-core-bench01\timings.csv" | Format-Table` → đổ tuần tự 3 dòng kết quả thật, không hiện thanh scroll.
+- [Bấm 2] Biểu đồ thanh ngang từ 0 (đơn vị giây): Java 59,0s, Python 86,9s (+47%), Apache Pig 135,6s (+130%). Mời Nguyễn Huy Quang trình bày Phần 3.
         </aside>
       </section>
 
@@ -1063,20 +1245,34 @@ Counter: DanglingMass</div>
           </div>
 
           <div class="g3" style="flex: 1;">
-            <div class="panel">
-              <span class="pill pill-java" style="align-self: flex-start;">Java · 2 job</span>
-              <h3 style="font-size: 16px;">Tính toán thực rất&nbsp;ngắn</h3>
-              <p style="font-size: 14.5px;">Counters ghi nhận Map chỉ tốn <strong>3,4–8,6&nbsp;s</strong> và Reduce <strong>~10&nbsp;s</strong>/vòng; chủ yếu chờ cấp phát&nbsp;container.</p>
+            <div class="panel accent-java" style="justify-content: space-between;">
+              <div>
+                <span class="pill pill-java">Java · 2 job</span>
+                <div class="metric-val" style="color:var(--java);margin-top:8px;">3,4–8,6 s</div>
+                <div class="metric-lbl">Thời gian Map mỗi vòng</div>
+              </div>
+              <div class="mini-meter"><div class="mini-meter-fill" style="width:32%;background:var(--java);"></div></div>
+              <p style="font-size: 13.8px;">Reduce chỉ mất <strong>~10&nbsp;s</strong>; phần lớn tổng thời gian nằm ở cấp phát container&nbsp;YARN.</p>
             </div>
-            <div class="panel">
-              <span class="pill pill-py" style="align-self: flex-start;">Python · 2 job</span>
-              <h3 style="font-size: 16px;">Overhead subprocess &amp;&nbsp;pipe</h3>
-              <p style="font-size: 14.5px;">Map <strong>16–21&nbsp;s</strong>, Reduce <strong>11–18&nbsp;s</strong> (~2× Java) do gọi Python ngoài JVM qua <span class="code-chip">stdin/stdout</span>.</p>
+
+            <div class="panel accent-py" style="justify-content: space-between;">
+              <div>
+                <span class="pill pill-py">Python · 2 job</span>
+                <div class="metric-val" style="color:var(--python);margin-top:8px;">16–21 s</div>
+                <div class="metric-lbl">Thời gian Map mỗi vòng</div>
+              </div>
+              <div class="mini-meter"><div class="mini-meter-fill" style="width:72%;background:var(--python);"></div></div>
+              <p style="font-size: 13.8px;">Reduce <strong>11–18&nbsp;s</strong> (~2× Java) do gọi Python ngoài JVM qua <span class="code-chip">stdin/stdout</span>.</p>
             </div>
-            <div class="panel">
-              <span class="pill pill-pig" style="align-self: flex-start;">Pig · 4 job</span>
-              <h3 style="font-size: 16px;">Số job gấp đôi chi&nbsp;phối</h3>
-              <p style="font-size: 14.5px;">Mỗi task Pig chỉ chạy <strong>3–7&nbsp;s</strong>, nhưng <strong>4&nbsp;lần khởi tạo AM &amp;&nbsp;container</strong> kéo tổng lên 135,6&nbsp;giây.</p>
+
+            <div class="panel accent-pig" style="justify-content: space-between;">
+              <div>
+                <span class="pill pill-pig">Pig · 4 job</span>
+                <div class="metric-val" style="color:var(--pig);margin-top:8px;">4 chu kỳ</div>
+                <div class="metric-lbl">Lập lịch YARN nối tiếp</div>
+              </div>
+              <div class="mini-meter"><div class="mini-meter-fill" style="width:100%;background:var(--pig);"></div></div>
+              <p style="font-size: 13.8px;">Mỗi task chỉ chạy <strong>3–7&nbsp;s</strong>, nhưng 4&nbsp;lần dựng AM &amp;&nbsp;container kéo tổng lên 135,6&nbsp;giây.</p>
             </div>
           </div>
         </div>
@@ -1096,73 +1292,84 @@ Counter: DanglingMass</div>
             <h2 class="title">Kiểm chứng thứ hạng Top 5 sau 2&nbsp;vòng</h2>
           </div>
           <div class="hd-right">
-            <span class="pill pill-ok">Khớp tuyệt đối cả 3&nbsp;phiên&nbsp;bản</span>
+            <span class="pill pill-ok">verify_benchmark.py · PASS 3/3</span>
           </div>
         </div>
 
         <div class="bd">
           <div class="g-55-45" style="flex: 1; align-items: stretch;">
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-              <table class="tbl">
+            <div class="panel" style="padding: 0; overflow: hidden; gap: 0;">
+              <div style="background:var(--canvas);padding:10px 14px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;">
+                <strong style="font-size:13.5px;color:var(--ink);">Top 5 nút cao nhất sau 2 vòng</strong>
+                <span class="mono" style="font-size:11px;color:var(--ink-3);">verification.json</span>
+              </div>
+              <table class="tbl" style="border:none;border-radius:0;">
                 <thead>
                   <tr>
                     <th style="width: 14%;">Hạng</th>
-                    <th style="width: 20%;">Mã nút</th>
+                    <th style="width: 18%;">Mã nút</th>
                     <th style="text-align: right; width: 32%;">Điểm PageRank</th>
-                    <th style="width: 34%;">Tỷ lệ tương đối</th>
+                    <th style="width: 36%;">Tỷ lệ tương đối</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td><span class="pill pill-java">#1</span></td>
                     <td><strong class="mono" style="font-size: 17px;">160</strong></td>
-                    <td class="num" style="font-size: 16.5px; color: var(--java);">0,006817</td>
+                    <td class="num" style="font-size: 16px; color: var(--java);">0,006817</td>
                     <td><div class="spark-bg"><div class="spark-fg" style="width: 100%; background: var(--java);"></div></div></td>
                   </tr>
                   <tr>
                     <td><span class="pill pill-gray">#2</span></td>
                     <td><strong class="mono" style="font-size: 17px;">62</strong></td>
-                    <td class="num" style="font-size: 16.5px;">0,005323</td>
+                    <td class="num" style="font-size: 16px;">0,005323</td>
                     <td><div class="spark-bg"><div class="spark-fg" style="width: 78.1%;"></div></div></td>
                   </tr>
                   <tr>
                     <td><span class="pill pill-gray">#3</span></td>
                     <td><strong class="mono" style="font-size: 17px;">86</strong></td>
-                    <td class="num" style="font-size: 16.5px;">0,005315</td>
+                    <td class="num" style="font-size: 16px;">0,005315</td>
                     <td><div class="spark-bg"><div class="spark-fg" style="width: 78.0%;"></div></div></td>
                   </tr>
                   <tr>
                     <td><span class="pill pill-gray">#4</span></td>
                     <td><strong class="mono" style="font-size: 17px;">5</strong></td>
-                    <td class="num" style="font-size: 16.5px;">0,005193</td>
+                    <td class="num" style="font-size: 16px;">0,005193</td>
                     <td><div class="spark-bg"><div class="spark-fg" style="width: 76.2%;"></div></div></td>
                   </tr>
                   <tr>
                     <td><span class="pill pill-gray">#5</span></td>
                     <td><strong class="mono" style="font-size: 17px;">107</strong></td>
-                    <td class="num" style="font-size: 16.5px;">0,004994</td>
+                    <td class="num" style="font-size: 16px;">0,004994</td>
                     <td><div class="spark-bg"><div class="spark-fg" style="width: 73.3%;"></div></div></td>
                   </tr>
                 </tbody>
               </table>
-              <p style="font-size: 13.5px; color: var(--ink-2); line-height: 1.48;">Nút <strong class="mono">160</strong> dẫn đầu (334&nbsp;cạnh ra) nhờ nằm ở trung tâm kết nối các nút uy tín cao — khớp trực tiếp với nguyên lý phiếu bầu có trọng số đã nêu ở&nbsp;Phần&nbsp;1.</p>
+              <p style="font-size: 13.2px; color: var(--ink-2); line-height: 1.46; padding: 12px 14px; border-top: 1px solid var(--hairline); background: #fcfcfd; margin-top: auto;">Nút <strong class="mono">160</strong> dẫn đầu (334&nbsp;cạnh ra) nhờ nằm ở trung tâm kết nối các nút uy tín cao — khớp trực tiếp với nguyên lý phiếu bầu có trọng số đã nêu ở&nbsp;Phần&nbsp;1.</p>
             </div>
 
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div class="panel" style="flex: 1; justify-content: center;">
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              <div class="panel accent-ok" style="flex: 1; justify-content: center;">
                 <div class="metric-val" style="color: var(--ok);">1.005 / 1.005</div>
                 <div class="metric-lbl">Nút được ghi đầy đủ ra&nbsp;HDFS</div>
-                <p style="font-size: 14px;">Không mất nút cô lập hay nút cụt trên cả 3&nbsp;phiên&nbsp;bản.</p>
+                <p style="font-size: 13.5px;">Không rơi rớt nút cô lập hay 137 nút cụt trên cả 3&nbsp;phiên&nbsp;bản.</p>
               </div>
-              <div class="panel" style="flex: 1; justify-content: center;">
+              <div class="panel accent-py" style="flex: 1; justify-content: center;">
                 <div class="metric-val" style="color: var(--python);">≈ 1,000000</div>
                 <div class="metric-lbl">Tổng điểm PageRank bảo&nbsp;toàn</div>
-                <p style="font-size: 14px;">Xác nhận 137 nút cụt được phân phối đều chính&nbsp;xác.</p>
+                <div class="err-list">
+                  <div class="err-row"><span>Python / Java</span><strong>1,0000000000000029</strong></div>
+                  <div class="err-row"><span>Apache Pig</span><strong>1,0000000000000000</strong></div>
+                </div>
               </div>
-              <div class="panel" style="flex: 1; justify-content: center;">
+              <div class="panel accent-hdfs" style="flex: 1; justify-content: center;">
                 <div class="metric-val" style="color: var(--hdfs);">&lt; 6 × 10⁻¹⁸</div>
                 <div class="metric-lbl">Sai số tuyệt đối lớn&nbsp;nhất</div>
-                <p style="font-size: 14px;">Đối chiếu tham chiếu qua <span class="code-chip">verify_benchmark.py</span>.</p>
+                <div class="err-list">
+                  <div class="err-row"><span>Python</span><strong>4,77e-18</strong></div>
+                  <div class="err-row"><span>Java</span><strong>5,20e-18</strong></div>
+                  <div class="err-row"><span>Apache Pig</span><strong>3,47e-18</strong></div>
+                </div>
               </div>
             </div>
           </div>
@@ -1176,7 +1383,7 @@ Counter: DanglingMass</div>
         </aside>
       </section>
 
-      <!-- ==================== 14 · BẢNG SO SÁNH TỔNG HỢP ==================== -->
+      <!-- ==================== 14 · BẢNG SO SÁNH TỔNG HỢP + VERDICT STRIP ==================== -->
       <section>
         <div class="hd">
           <div class="hd-left">
@@ -1186,6 +1393,41 @@ Counter: DanglingMass</div>
         </div>
 
         <div class="bd" style="justify-content: center;">
+          <div class="verdict-strip">
+            <div class="verdict-card" style="border-left: 4px solid var(--java);">
+              <div class="verdict-left">
+                <img src="assets/logos/java.svg" alt="Java" class="logo lg" />
+                <div>
+                  <div class="verdict-title">Tốc độ tốt nhất</div>
+                  <div class="verdict-val" style="color:var(--java);">Java · 59,0 s</div>
+                </div>
+              </div>
+              <span class="pill pill-java">2 job</span>
+            </div>
+
+            <div class="verdict-card" style="border-left: 4px solid var(--python);">
+              <div class="verdict-left">
+                <img src="assets/logos/python.svg" alt="Python" class="logo lg" />
+                <div>
+                  <div class="verdict-title">Cân bằng tốt nhất</div>
+                  <div class="verdict-val" style="color:var(--python);">Python · 44 dòng</div>
+                </div>
+              </div>
+              <span class="pill pill-py">2 job</span>
+            </div>
+
+            <div class="verdict-card" style="border-left: 4px solid var(--pig);">
+              <div class="verdict-left">
+                <span class="logo-pig-wrap"><img src="assets/logos/apache.svg" alt="Apache Pig" /></span>
+                <div>
+                  <div class="verdict-title">Ngắn gọn nhất</div>
+                  <div class="verdict-val" style="color:var(--pig);">Pig · 21 dòng</div>
+                </div>
+              </div>
+              <span class="pill pill-pig">4 job</span>
+            </div>
+          </div>
+
           <table class="tbl">
             <thead>
               <tr>
@@ -1244,11 +1486,11 @@ Counter: DanglingMass</div>
 
         <aside class="notes">
 [Phần 3 — Nguyễn Huy Quang | 0:45]
-- Tóm gọn sự đánh đổi giữa tốc độ (Java), cân bằng độ gọn + Counter (Python) và tính khai báo ngắn gọn cho ETL tuyến tính (Pig).
+- Ba thẻ tóm tắt phía trên giúp khán giả nhớ ngay điểm mạnh nhất của từng công cụ: Java thắng tốc độ, Python cân bằng độ gọn + Counter, Pig ngắn nhất nhưng hợp ETL tuyến tính.
         </aside>
       </section>
 
-      <!-- ==================== 15 · KẾT LUẬN & CÁCH CHẠY LẠI ==================== -->
+      <!-- ==================== 15 · KẾT LUẬN & DARK BOOKEND ==================== -->
       <section>
         <div class="hd">
           <div class="hd-left">
@@ -1257,28 +1499,31 @@ Counter: DanglingMass</div>
           </div>
         </div>
 
-        <div class="bd">
+        <div class="bd" style="justify-content: space-between;">
           <div class="g3">
-            <div class="panel">
-              <span class="pill pill-java" style="align-self: flex-start;">01 · Kết quả nhanh nhất</span>
-              <h3 style="font-size: 17px;">Java MapReduce (59,0&nbsp;s)</h3>
-              <p style="font-size: 14.8px;">Nhanh hơn Python <strong>1,47×</strong> và Apache Pig <strong>2,30×</strong>, khớp tuyệt đối Top&nbsp;5 và tổng&nbsp;điểm.</p>
+            <div class="panel accent-java">
+              <span class="pill pill-java" style="align-self: flex-start;">01 · Nhanh nhất</span>
+              <div class="metric-val" style="color:var(--java);font-size:32px;">59,0 s</div>
+              <h3 style="font-size: 16px;">Java MapReduce</h3>
+              <p style="font-size: 14px;">Nhanh hơn Python <strong>1,47×</strong> và Pig <strong>2,30×</strong>, khớp tuyệt đối Top&nbsp;5 và tổng&nbsp;điểm.</p>
             </div>
 
-            <div class="panel">
+            <div class="panel accent-py">
               <span class="pill pill-py" style="align-self: flex-start;">02 · Bài học cốt lõi</span>
-              <h3 style="font-size: 17px;">Số job &amp; chi phí khởi&nbsp;động</h3>
-              <p style="font-size: 14.8px;">Trên đồ thị 192&nbsp;KB, số job YARN và thời gian dựng container chi phối hơn tính toán&nbsp;thuần.</p>
+              <div class="metric-val" style="color:var(--python);font-size:32px;">2 vs 4 job</div>
+              <h3 style="font-size: 16px;">Số job &amp; khởi&nbsp;động</h3>
+              <p style="font-size: 14px;">Trên đồ thị 192&nbsp;KB, chi phí dựng container chi phối mạnh hơn tính toán&nbsp;thuần.</p>
             </div>
 
-            <div class="panel">
+            <div class="panel accent-pig">
               <span class="pill pill-pig" style="align-self: flex-start;">03 · Phép thử tiếp theo</span>
-              <h3 style="font-size: 17px;">Lặp nhiều lần &amp; đảo thứ&nbsp;tự</h3>
-              <p style="font-size: 14.8px;">Chạy lặp nhiều lượt, luân phiên thứ tự công cụ và thử trên đồ thị kích thước lớn&nbsp;hơn.</p>
+              <div class="metric-val" style="color:var(--pig);font-size:32px;">N lượt đo</div>
+              <h3 style="font-size: 16px;">Lặp &amp; đảo thứ&nbsp;tự</h3>
+              <p style="font-size: 14px;">Chạy lặp nhiều lượt, luân phiên thứ tự công cụ và thử đồ thị lớn&nbsp;hơn.</p>
             </div>
           </div>
 
-          <div class="app-win" style="margin-top: 2px;">
+          <div class="app-win">
             <div class="win-bar">
               <div class="win-left">
                 <div class="win-dots"><span class="wd r"></span><span class="wd y"></span><span class="wd g"></span></div>
@@ -1286,16 +1531,22 @@ Counter: DanglingMass</div>
               </div>
               <span class="mono" style="font-size: 11px; color: #94a3b8;">BENCHMARK.md · README.md</span>
             </div>
-            <div class="wt-body" style="padding: 13px 16px; font-size: 12.6px; line-height: 1.54;">
+            <div class="wt-body" style="padding: 13px 16px; font-size: 12.6px; line-height: 1.56;">
               <div class="wt-line"><span class="wt-p">PS E:\PageRank-BigData&gt;</span> <span class="wt-c">docker compose up -d --build --wait</span></div>
               <div class="wt-line"><span class="wt-p">PS E:\PageRank-BigData&gt;</span> <span class="wt-c">.\benchmark.ps1 -Run $run -Iterations 2 -Reducers 2</span></div>
               <div class="wt-line"><span class="wt-p">PS E:\PageRank-BigData&gt;</span> <span class="wt-c">Import-Csv ".\benchmarks\email-eu-core-bench01\timings.csv" | Format-Table</span></div>
             </div>
           </div>
 
-          <div class="panel" style="flex-direction: row; align-items: center; justify-content: space-between; padding: 14px 20px;">
-            <span style="font-size: 16.5px; font-weight: 800; color: var(--ink);">Cảm ơn thầy Phan Duy Hùng và các bạn đã lắng&nbsp;nghe.</span>
-            <span style="font-size: 13.5px; color: var(--ink-3); font-weight: 600;">Nhóm 2 · Nguyễn Thanh Bình · Hà Quốc Việt · Nguyễn Huy&nbsp;Quang</span>
+          <div class="closing-dark">
+            <div>
+              <div class="cd-main">Cảm ơn thầy Phan Duy Hùng và các bạn đã lắng&nbsp;nghe.</div>
+              <div class="cd-sub" style="margin-top:3px;">Mời thầy và các bạn đặt câu hỏi trao&nbsp;đổi.</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="mono" style="font-size:10.5px;color:#94a3b8;text-transform:uppercase;letter-spacing:0.06em;">Nhóm 2 · Big Data</div>
+              <div style="font-size:14px;font-weight:700;color:#e2e8f0;margin-top:2px;">Bình · Việt · Quang</div>
+            </div>
           </div>
         </div>
 

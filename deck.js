@@ -1,4 +1,4 @@
-/* Studio v5 Controller — Realistic Async TerminalPlayer with Live Status + 4-Col Data Evolution */
+/* Studio v6 Controller — Zero-Scrollbar Realistic Terminals + Detailed VS Code IDE + Live UIs */
 (function () {
   const PROMPT = 'PS E:\\PageRank-BigData>';
 
@@ -10,7 +10,7 @@
     if (lbl) lbl.textContent = text;
   }
 
-  /* ==================== REALISTIC ASYNC TERMINAL ENGINE ==================== */
+  /* ==================== REALISTIC ASYNC TERMINAL ENGINE (ZERO SCROLLBAR) ==================== */
   class TerminalPlayer {
     constructor(el, statusId) {
       this.el = el;
@@ -43,7 +43,6 @@
       const id = setTimeout(() => {
         if (rid !== this.runId) return;
         fn();
-        this.el.scrollTop = this.el.scrollHeight;
       }, ms);
       this.timers.push(id);
     }
@@ -56,11 +55,13 @@
 
       if (!activeBlock) {
         setTermStatus(this.statusId, 'done', 'Hoàn tất');
-        const idle = document.createElement('div');
-        idle.className = 'wt-line';
-        idle.style.marginTop = '6px';
-        idle.innerHTML = `<span class="wt-p">${PROMPT}</span> <span class="wt-caret"></span>`;
-        this.el.appendChild(idle);
+        if (completedBlocks.length && completedBlocks[completedBlocks.length - 1].showNextPrompt !== false) {
+          const idle = document.createElement('div');
+          idle.className = 'wt-line';
+          idle.style.marginTop = '5px';
+          idle.innerHTML = `<span class="wt-p">${PROMPT}</span> <span class="wt-caret"></span>`;
+          this.el.appendChild(idle);
+        }
         onFinish && onFinish();
         return;
       }
@@ -72,7 +73,7 @@
         const lines = activeBlock.lines || [];
         let acc = 0;
         lines.forEach((line) => {
-          acc += (line.delay != null ? line.delay : 260);
+          acc += (line.delay != null ? line.delay : 240);
           this.schedule(() => {
             const div = document.createElement('div');
             div.className = 'wt-line ' + (line.cls || '');
@@ -86,19 +87,19 @@
           if (activeBlock.showNextPrompt !== false) {
             const next = document.createElement('div');
             next.className = 'wt-line';
-            next.style.marginTop = '6px';
+            next.style.marginTop = '5px';
             next.innerHTML = `<span class="wt-p">${PROMPT}</span> <span class="wt-caret"></span>`;
             this.el.appendChild(next);
           }
           onFinish && onFinish();
-        }, acc + 200, rid);
+        }, acc + 180, rid);
       };
 
       if (activeBlock.cmd) {
         setTermStatus(this.statusId, 'running', 'Đang nhập lệnh...');
         const cmdRow = document.createElement('div');
         cmdRow.className = 'wt-line';
-        if (completedBlocks.length > 0) cmdRow.style.marginTop = '8px';
+        if (completedBlocks.length > 0) cmdRow.style.marginTop = '6px';
         const promptSpan = document.createElement('span');
         promptSpan.className = 'wt-p';
         promptSpan.textContent = PROMPT + ' ';
@@ -112,13 +113,13 @@
         this.el.appendChild(cmdRow);
 
         const text = activeBlock.cmd;
-        const charMs = activeBlock.charMs || 20;
+        const charMs = activeBlock.charMs || 18;
         for (let i = 1; i <= text.length; i++) {
           elapsed += charMs + ((i * 7) % 8);
           const slice = text.slice(0, i);
           this.schedule(() => { textSpan.textContent = slice; }, elapsed, rid);
         }
-        elapsed += 240; // Enter key pause
+        elapsed += 220;
         this.schedule(() => {
           caret.remove();
           playOutputs();
@@ -132,7 +133,7 @@
       if (block.cmd) {
         const row = document.createElement('div');
         row.className = 'wt-line';
-        if (this.el.childNodes.length > 0) row.style.marginTop = '8px';
+        if (this.el.childNodes.length > 0) row.style.marginTop = '6px';
         row.innerHTML = `<span class="wt-p">${PROMPT}</span> <span class="wt-c">${escapeHtml(block.cmd)}</span>`;
         this.el.appendChild(row);
       }
@@ -209,22 +210,22 @@
   const WORKED = [
     {
       label: 'Vòng 0 · Khởi tạo đồng đều (1/5)',
-      formula: 'PR₀(v) = 1 / 5 = 0,200000  ·  Dangling D₀ = PR₀(D) + PR₀(E) = 0,400000',
-      note: 'Nút D và E không có cạnh ra (-). Nếu bỏ qua D₀, tổng hạng ở vòng 1 sẽ hụt mất 0,34.',
+      formula: 'PR₀(v) = 1/5 = 0,200000\nD₀ = PR₀(D) + PR₀(E) = 0,400000',
+      note: 'Nút D và E không có cạnh ra (-). Nếu bỏ qua D₀, tổng điểm ở vòng 1 sẽ bị hụt mất 0,34.',
       scores: { A: '0,200', B: '0,200', C: '0,200', D: '0,200', E: '0,200' },
       radii:  { A: 24, B: 24, C: 24, D: 24, E: 24 }
     },
     {
-      label: 'Vòng 1 · Tính nền base₁ & cộng đóng góp đến',
-      formula: 'base₁ = (0,15 + 0,85 × 0,40) / 5 = 0,098000  ·  PR₁(C) = 0,098 + 0,85 × (0,1 + 0,2) = 0,353000',
-      note: 'C nhận nửa điểm của A và trọn điểm của B nên tăng lên 0,353. E cô lập chỉ nhận base₁ = 0,098.',
+      label: 'Vòng 1 · Tính nền base₁ & cộng đóng góp',
+      formula: 'base₁ = (0,15 + 0,85×0,40)/5 = 0,098000\nPR₁(C) = 0,098 + 0,85×(0,1 + 0,2) = 0,353000',
+      note: 'C nhận nửa điểm của A và trọn điểm của B nên tăng vọt lên 0,353. E cô lập chỉ nhận nền base₁ = 0,098.',
       scores: { A: '0,183', B: '0,183', C: '0,353', D: '0,183', E: '0,098' },
       radii:  { A: 23, B: 23, C: 32, D: 23, E: 18 }
     },
     {
       label: 'Vòng 2 · Cập nhật D₁ = 0,281 → Khớp README.md',
-      formula: 'base₂ = (0,15 + 0,85 × 0,281) / 5 = 0,077770  ·  PR₂(A) = PR₂(D) = 0,227795',
-      note: 'A và D nhận uy tín cao từ C nên tăng lên 0,227795; C giữ hạng #1 (0,311095); tổng vẫn đúng 1,000000.',
+      formula: 'base₂ = (0,15 + 0,85×0,281)/5 = 0,077770\nPR₂(A) = PR₂(D) = 0,07777 + 0,85×0,1765 = 0,227795',
+      note: 'A và D nhận uy tín cao từ C nên tăng lên 0,227795; C giữ #1 (0,311095); tổng vẫn đúng 1,000000.',
       scores: { A: '0,228', B: '0,156', C: '0,311', D: '0,228', E: '0,078' },
       radii:  { A: 26, B: 21, C: 30, D: 26, E: 17 }
     }
@@ -257,23 +258,23 @@
   const MR_STAGES = {
     map: {
       title: '1. Map — Phát cấu trúc (S) & chia điểm theo bậc ra (C)',
-      desc: 'Đọc 1.005 dòng trạng thái; mỗi nút phát 1 bản ghi cấu trúc S và k bản ghi đóng góp C = rank / k.',
-      code: 'Input : 160\t0.000995\t2,3,4,8,10,... (334 cạnh ra)\nEmit S: (160, "S\t2,3,4,8,10,...")\nEmit C: (2,   "C\t0.000002979")  → Tổng 26.576 bản ghi/vòng'
+      desc: 'Đọc 1.005 dòng trạng thái; mỗi nút phát 1 bản ghi cấu trúc S và k bản ghi đóng góp C = rank / k tới nút đích.',
+      code: 'Input : 160\t0.000995\t2,3,4,8,10,... (334 cạnh ra)\nEmit S: (160, "S\t2,3,4,8,10,...")\nEmit C: (2,   "C\t0.000002979")  → 26.576 rec/vòng'
     },
     shuffle: {
       title: '2. Shuffle & Sort — Gom toàn bộ thông điệp về 2 Reducer',
       desc: 'Phân hoạch theo khóa node (hash % 2) để cấu trúc S và đóng góp C của cùng một nút hội tụ tại đúng 1 reducer.',
-      code: 'Reducer 0 ← nhóm nút chẵn (0, 2, 62, 86, 160...)\nReducer 1 ← nhóm nút lẻ   (5, 78, 107...)\nShuffle bytes ≈ 852–878 KB/vòng · 0 Failed Shuffles'
+      code: 'Reducer 0 ← nhóm nút chẵn (0, 2, 62, 86, 160...)\nReducer 1 ← nhóm nút lẻ   (5, 78, 107...)\nShuffle: 852–878 KB/vòng · 0 Failed Shuffles'
     },
     reduce: {
       title: '3. Reduce — Cộng đóng góp đến & ghi trạng thái vòng mới',
-      desc: 'Khôi phục danh sách kề từ S, cộng dồn toàn bộ C thành inbound, tính hạng mới rồi ghi ra HDFS.',
-      code: 'base = (1 - 0.85 + 0.85 * dangling_mass) / 1005\nrank = base + 0.85 * inbound\nHDFS : /user/hadoop/pagerank/.../iter-001/part-0000*'
+      desc: 'Khôi phục danh sách kề từ S, cộng dồn toàn bộ C thành inbound, tính hạng mới rồi ghi part-r-0000* ra HDFS.',
+      code: 'base = (1 - 0.85 + 0.85 * dangling_mass) / 1005\nrank = base + 0.85 * inbound\nOutput: /user/hadoop/pagerank/.../iter-001/part-*'
     },
     dangling: {
       title: '4. Gom DanglingMass — Nguyên nhân tách 2 job và 4 job',
       desc: '137 nút cụt (như nút 78 có "-") không phát cạnh ra. Python & Java gom bằng Counter; Pig tách thêm 1 job GROUP ALL.',
-      code: 'Python / Java : Counter("PageRank","DanglingMass") = 49243258051972 (1 job/vòng)\nApache Pig    : GROUP dangling ALL (1 reducer) → 2 job nối tiếp/vòng'
+      code: 'Python / Java : Counter DanglingMass = 49243258051972\nApache Pig    : GROUP dangling ALL (1 reducer riêng)'
     }
   };
 
@@ -313,28 +314,40 @@
     selectMrStage(MR_KEYS[Math.min(s.querySelectorAll('.frag-trigger.visible').length, 3)], true);
   }
 
-  /* ==================== SLIDE 6: VS CODE + YARN DAG (SPOILER-FREE) ==================== */
+  /* ==================== SLIDE 6: HYPER-AUTHENTIC VS CODE IDE ==================== */
+  function renderLines(arr) {
+    return arr.map((item, i) => {
+      const no = String(i + 1).padStart(2, '0');
+      const hl = item.hl ? ' hl' : '';
+      return `<div class="code-ln${hl}"><span class="gno">${no}</span><span>${item.html}</span></div>`;
+    }).join('');
+  }
+
   const CODE_TABS = {
     python: {
-      meta: 'python/mapper.py (11) + reducer.py (33) · 44 dòng',
+      meta: 'python/mapper.py + reducer.py',
+      lang: 'Python 3',
+      loc: '44 dòng',
+      danglingMode: 'Counter stderr',
+      jobs: '2 job YARN',
       badge: '1 job / vòng · 2 job YARN',
       badgeCls: 'pill-py',
-      code:
-`# mapper.py — phát cấu trúc S và chia điểm C
-for line in sys.stdin:
-    node, rank, links = line.rstrip("\\n").split("\\t")
-    print(f"{node}\\tS\\t{links}")
-    if links != "-":
-        targets = links.split(",")
-        share = float(rank) / len(targets)
-        for target in targets:
-            print(f"{target}\\tC\\t{share}")
-
-# reducer.py — gom DanglingMass qua Hadoop Counter
-rank = base + damping * inbound
-print(f"{node}\\t{rank:.17g}\\t{links}")
-if links == "-":
-<span class="hl-dangling">    print(f"reporter:counter:PageRank,DanglingMass,{round(rank*1e15)}", file=sys.stderr)</span>`,
+      lines: [
+        { html: '<span class="tk-com"># mapper.py — phát cấu trúc S và chia điểm C</span>' },
+        { html: '<span class="tk-kw">for</span> line <span class="tk-kw">in</span> sys.stdin:' },
+        { html: '    node, rank, links = line.<span class="tk-fn">rstrip</span>(<span class="tk-str">"\\n"</span>).<span class="tk-fn">split</span>(<span class="tk-str">"\\t"</span>)' },
+        { html: '    <span class="tk-fn">print</span>(<span class="tk-str">f"{node}\\tS\\t{links}"</span>)' },
+        { html: '    <span class="tk-kw">if</span> links != <span class="tk-str">"-"</span>:' },
+        { html: '        targets = links.<span class="tk-fn">split</span>(<span class="tk-str">","</span>)' },
+        { html: '        share = <span class="tk-fn">float</span>(rank) / <span class="tk-fn">len</span>(targets)' },
+        { html: '        <span class="tk-kw">for</span> t <span class="tk-kw">in</span> targets: <span class="tk-fn">print</span>(<span class="tk-str">f"{t}\\tC\\t{share}"</span>)' },
+        { html: '' },
+        { html: '<span class="tk-com"># reducer.py — cộng inbound &amp; báo Counter DanglingMass</span>' },
+        { html: 'rank = base + damping * inbound' },
+        { html: '<span class="tk-fn">print</span>(<span class="tk-str">f"{node}\\t{rank:.17g}\\t{links}"</span>)' },
+        { html: '<span class="tk-kw">if</span> links == <span class="tk-str">"-"</span>:' },
+        { hl: true, html: '    <span class="tk-fn">print</span>(<span class="tk-str">f"reporter:counter:PageRank,DanglingMass,{round(rank*1e15)}"</span>, file=sys.stderr)' }
+      ],
       dag:
 `<svg viewBox="0 0 440 120" style="width:100%;height:112px;display:block;">
   <defs><marker id="a-py" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker></defs>
@@ -352,30 +365,35 @@ if links == "-":
 </svg>`,
       points: [
         'Chạy tiến trình Python ngoài JVM, trao đổi qua <span class="code-chip">stdin/stdout</span>.',
-        'Gom nút cụt bằng Hadoop Counter (<span class="code-chip">stderr</span>) nên chỉ cần <strong>1 job/vòng</strong>.',
+        'Gom nút cụt bằng Hadoop Counter (<span class="code-chip">stderr</span>) nên chỉ cần <strong>1&nbsp;job/vòng</strong>.',
         'Đánh đổi: tốn chi phí khởi tạo subprocess và tuần tự hóa&nbsp;text.'
       ]
     },
     java: {
-      meta: 'java/PageRank.java · 90 dòng (Native MapReduce API)',
+      meta: 'java/PageRank.java',
+      lang: 'Java (JDK 17)',
+      loc: '90 dòng',
+      danglingMode: 'Counter JVM',
+      jobs: '2 job YARN',
       badge: '1 job / vòng · 2 job YARN',
       badgeCls: 'pill-java',
-      code:
-`// RankMapper — chạy trực tiếp trong JVM container
-context.write(new Text(state[0]), new Text("S\\t" + state[2]));
-if (!state[2].equals("-")) {
-    String[] targets = state[2].split(",");
-    double share = Double.parseDouble(state[1]) / targets.length;
-    for (String target : targets)
-        context.write(new Text(target), new Text("C\\t" + share));
-}
-
-// RankReducer — gom DanglingMass native trong bộ nhớ
-double rank = base + damping * inbound;
-context.write(node, new Text(rank + "\\t" + links));
-if (links.equals("-")) {
-<span class="hl-dangling">    context.getCounter("PageRank", "DanglingMass").increment(Math.round(rank * 1e15));</span>
-}`,
+      lines: [
+        { html: '<span class="tk-com">// RankMapper — chạy trực tiếp trong JVM container</span>' },
+        { html: 'ctx.<span class="tk-fn">write</span>(<span class="tk-kw">new</span> Text(st[<span class="tk-num">0</span>]), <span class="tk-kw">new</span> Text(<span class="tk-str">"S\\t"</span> + st[<span class="tk-num">2</span>]));' },
+        { html: '<span class="tk-kw">if</span> (!st[<span class="tk-num">2</span>].<span class="tk-fn">equals</span>(<span class="tk-str">"-"</span>)) {' },
+        { html: '    String[] targets = st[<span class="tk-num">2</span>].<span class="tk-fn">split</span>(<span class="tk-str">","</span>);' },
+        { html: '    <span class="tk-kw">double</span> share = Double.<span class="tk-fn">parseDouble</span>(st[<span class="tk-num">1</span>]) / targets.length;' },
+        { html: '    <span class="tk-kw">for</span> (String t : targets)' },
+        { html: '        ctx.<span class="tk-fn">write</span>(<span class="tk-kw">new</span> Text(t), <span class="tk-kw">new</span> Text(<span class="tk-str">"C\\t"</span> + share));' },
+        { html: '}' },
+        { html: '' },
+        { html: '<span class="tk-com">// RankReducer — cộng inbound &amp; tăng Counter trong RAM</span>' },
+        { html: '<span class="tk-kw">double</span> rank = base + damping * inbound;' },
+        { html: 'ctx.<span class="tk-fn">write</span>(node, <span class="tk-kw">new</span> Text(rank + <span class="tk-str">"\\t"</span> + links));' },
+        { html: '<span class="tk-kw">if</span> (links.<span class="tk-fn">equals</span>(<span class="tk-str">"-"</span>)) {' },
+        { hl: true, html: '    ctx.<span class="tk-fn">getCounter</span>(<span class="tk-str">"PageRank"</span>, <span class="tk-str">"DanglingMass"</span>).<span class="tk-fn">increment</span>(Math.<span class="tk-fn">round</span>(rank * <span class="tk-num">1e15</span>));' },
+        { html: '}' }
+      ],
       dag:
 `<svg viewBox="0 0 440 120" style="width:100%;height:112px;display:block;">
   <defs><marker id="a-jv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/></marker></defs>
@@ -393,29 +411,34 @@ if (links.equals("-")) {
 </svg>`,
       points: [
         'Chạy native trong JVM container, không mở tiến trình phụ bên&nbsp;ngoài.',
-        'Dùng <span class="code-chip">context.getCounter()</span> gom nút cụt trong cùng <strong>1 job/vòng</strong>.',
+        'Dùng <span class="code-chip">context.getCounter()</span> gom nút cụt trong cùng <strong>1&nbsp;job/vòng</strong>.',
         'Kiểm soát tài nguyên sát nhất, đánh đổi bằng mã nguồn dài hơn (90&nbsp;dòng).'
       ]
     },
     pig: {
-      meta: 'pig/iterate.pig · 21 dòng (Pig Latin khai báo)',
+      meta: 'pig/iterate.pig',
+      lang: 'Pig Latin 0.18',
+      loc: '21 dòng',
+      danglingMode: 'GROUP ALL (1R)',
+      jobs: '4 job YARN',
       badge: '2 job / vòng · 4 job YARN',
       badgeCls: 'pill-pig',
-      code:
-`SET default_parallel $reducers;
-state    = LOAD '$input' USING PigStorage('\\t') AS (node, score, links);
-outgoing = FILTER state BY links != '-';
-shares   = FOREACH (FOREACH outgoing GENERATE score, TOKENIZE(links,',') AS t)
-           GENERATE FLATTEN(t) AS target, score / (double)SIZE(t) AS share;
-
-joined   = COGROUP state BY node, shares BY target;
-incoming = FOREACH joined GENERATE FLATTEN(state),
-           (IsEmpty(shares) ? 0.0 : SUM(shares.share)) AS inbound;
-
-dangling = FOREACH state GENERATE (links == '-' ? score : 0.0) AS mass;
-<span class="hl-dangling">total    = FOREACH (GROUP dangling ALL) GENERATE SUM(dangling.mass) AS mass;</span>
-updated  = FOREACH incoming GENERATE node,
-           ((1.0 - $damping + $damping * total.mass)/$nodes + $damping * inbound), links;`,
+      lines: [
+        { html: '<span class="tk-kw">SET</span> default_parallel $reducers;' },
+        { html: 'state    = <span class="tk-kw">LOAD</span> <span class="tk-str">\'$input\'</span> <span class="tk-kw">USING</span> PigStorage(<span class="tk-str">\'\\t\'</span>) <span class="tk-kw">AS</span> (node, score, links);' },
+        { html: 'outgoing = <span class="tk-kw">FILTER</span> state <span class="tk-kw">BY</span> links != <span class="tk-str">\'-\'</span>;' },
+        { html: 'shares   = <span class="tk-kw">FOREACH</span> (<span class="tk-kw">FOREACH</span> outgoing <span class="tk-kw">GENERATE</span> score, TOKENIZE(links,<span class="tk-str">\',\'</span>) <span class="tk-kw">AS</span> t)' },
+        { html: '           <span class="tk-kw">GENERATE</span> <span class="tk-fn">FLATTEN</span>(t) <span class="tk-kw">AS</span> target, score / SIZE(t) <span class="tk-kw">AS</span> share;' },
+        { html: '' },
+        { html: 'joined   = <span class="tk-kw">COGROUP</span> state <span class="tk-kw">BY</span> node, shares <span class="tk-kw">BY</span> target;' },
+        { html: 'incoming = <span class="tk-kw">FOREACH</span> joined <span class="tk-kw">GENERATE</span> <span class="tk-fn">FLATTEN</span>(state),' },
+        { html: '           (IsEmpty(shares) ? <span class="tk-num">0.0</span> : <span class="tk-fn">SUM</span>(shares.share)) <span class="tk-kw">AS</span> inbound;' },
+        { html: '' },
+        { html: 'dangling = <span class="tk-kw">FOREACH</span> state <span class="tk-kw">GENERATE</span> (links == <span class="tk-str">\'-\'</span> ? score : <span class="tk-num">0.0</span>) <span class="tk-kw">AS</span> mass;' },
+        { hl: true, html: 'total    = <span class="tk-kw">FOREACH</span> (<span class="tk-kw">GROUP</span> dangling <span class="tk-kw">ALL</span>) <span class="tk-kw">GENERATE</span> <span class="tk-fn">SUM</span>(dangling.mass) <span class="tk-kw">AS</span> mass;' },
+        { html: 'updated  = <span class="tk-kw">FOREACH</span> incoming <span class="tk-kw">GENERATE</span> node,' },
+        { html: '           ((<span class="tk-num">1.0</span> - $damping + $damping * total.mass)/$nodes + $damping * inbound), links;' }
+      ],
       dag:
 `<svg viewBox="0 0 440 120" style="width:100%;height:112px;display:block;">
   <rect x="4" y="14" width="96" height="90" rx="8" fill="#fffaeb" stroke="#f59e0b" stroke-width="1.6"/>
@@ -443,8 +466,8 @@ updated  = FOREACH incoming GENERATE node,
   <text x="389" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Vòng 2B</text>
 </svg>`,
       points: [
-        'Ngắn gọn nhất (21 dòng), diễn đạt trực tiếp bằng phép <span class="code-chip">COGROUP</span>.',
-        'Lệnh <span class="code-chip">GROUP dangling ALL</span> buộc tạo <strong>1 job riêng (1 reducer)</strong> mỗi vòng.',
+        'Ngắn gọn nhất (21&nbsp;dòng), diễn đạt trực tiếp bằng phép <span class="code-chip">COGROUP</span>.',
+        'Lệnh <span class="code-chip">GROUP dangling ALL</span> buộc tạo <strong>1&nbsp;job riêng (1&nbsp;reducer)</strong> mỗi vòng.',
         'Tổng <strong>4 job YARN nối tiếp</strong> làm tăng gấp đôi số lần khởi tạo&nbsp;job.'
       ]
     }
@@ -457,11 +480,15 @@ updated  = FOREACH incoming GENERATE node,
       if (!d) return;
       tabs.forEach(t => t.classList.toggle('active', t.getAttribute('data-tech') === k));
       document.getElementById('vsc-meta').textContent = d.meta;
-      document.getElementById('vsc-code').innerHTML = d.code;
+      document.getElementById('vsc-lang').textContent = d.lang;
+      document.getElementById('vsc-code').innerHTML = renderLines(d.lines);
       document.getElementById('vsc-dag').innerHTML = d.dag;
+      document.getElementById('ds-loc').textContent = d.loc;
+      document.getElementById('ds-dm').textContent = d.danglingMode;
+      document.getElementById('ds-jobs').textContent = d.jobs;
       const b = document.getElementById('vsc-badge');
       b.textContent = d.badge; b.className = 'pill ' + d.badgeCls;
-      document.getElementById('vsc-points').innerHTML = d.points.map(p => `<li style="font-size:14.5px;color:var(--ink-2);line-height:1.45;">${p}</li>`).join('');
+      document.getElementById('vsc-points').innerHTML = d.points.map(p => `<li style="font-size:14px;color:var(--ink-2);line-height:1.45;">${p}</li>`).join('');
     }
     tabs.forEach(t => t.addEventListener('click', () => pick(t.getAttribute('data-tech'))));
     pick('python');
@@ -506,7 +533,7 @@ updated  = FOREACH incoming GENERATE node,
     selectDk('resourcemanager');
   }
 
-  /* ==================== SLIDE 8: DEMO 1 — REALISTIC HDFS ==================== */
+  /* ==================== SLIDE 8: DEMO 1 — HDFS (ZERO SCROLLBAR) ==================== */
   let hdfsPlayer = null;
   let lastHdfsStep = -1;
 
@@ -536,21 +563,22 @@ updated  = FOREACH incoming GENERATE node,
     return [
       {
         cmd: 'docker compose exec -T client hdfs dfs -ls /data/pagerank/snap/email-Eu-core.txt',
-        charMs: 16,
+        charMs: 15,
         onEnter() { runWireDot('#hdfs-dot-1', '#hdfs-wire-1', 0.55, 0); },
         lines: [
-          { delay: 420, cls: 'wt-hl', html: '-rw-r--r--   <span class="wt-ok">2</span> hadoop supergroup   <span class="wt-w">192698</span> 2026-12-21 14:48 /data/pagerank/snap/email-Eu-core.txt', onShow() { setHdfsUi(1); } }
+          { delay: 400, cls: 'wt-hl', html: '-rw-r--r--   <span class="wt-ok">2</span> hadoop supergroup   <span class="wt-w">192698</span> 2026-12-21 14:48 /data/pagerank/snap/email-Eu-core.txt', onShow() { setHdfsUi(1); } }
         ]
       },
       {
         cmd: 'docker compose exec -T client hdfs fsck /data/pagerank/snap/email-Eu-core.txt -files -blocks -locations',
-        charMs: 14,
+        charMs: 13,
+        showNextPrompt: false,
         onEnter() { runWireDot('#hdfs-dot-1', '#hdfs-wire-1', 0.45, 0); },
         lines: [
-          { delay: 340, cls: 'wt-d', html: 'Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&amp;files=1&amp;blocks=1' },
-          { delay: 380, html: '/data/pagerank/snap/email-Eu-core.txt 192698 bytes, replication=2, 1 block(s): <span class="wt-ok">OK</span>', onShow() { runWireDot('#hdfs-dot-2', '#hdfs-wire-2a', 0.60, 0); runWireDot('#hdfs-dot-3', '#hdfs-wire-2b', 0.60, 0.10); } },
-          { delay: 420, cls: 'wt-hl-ok', html: '0. blk_1073741825 len=192698 <span class="wt-ok">Live_repl=2</span> [datanode1, datanode2]', onShow() { setHdfsUi(2); } },
-          { delay: 220, html: '<span class="wt-ok">Status: HEALTHY</span> · Total size: 192698 B · Total blocks: 1' }
+          { delay: 320, cls: 'wt-d', html: 'Connecting to namenode via http://namenode:9870/fsck?ugi=hadoop&amp;files=1&amp;blocks=1' },
+          { delay: 360, html: '/data/pagerank/snap/email-Eu-core.txt 192698 bytes, replication=2, 1 block(s): <span class="wt-ok">OK</span>', onShow() { runWireDot('#hdfs-dot-2', '#hdfs-wire-2a', 0.60, 0); runWireDot('#hdfs-dot-3', '#hdfs-wire-2b', 0.60, 0.10); } },
+          { delay: 400, cls: 'wt-hl-ok', html: '0. blk_1073741825 len=192698 <span class="wt-ok">Live_repl=2</span> [datanode1, datanode2]', onShow() { setHdfsUi(2); } },
+          { delay: 200, html: '<span class="wt-ok">Status: HEALTHY</span> · Total size: 192698 B · Total blocks: 1' }
         ]
       }
     ];
@@ -569,12 +597,12 @@ updated  = FOREACH incoming GENERATE node,
     else { setHdfsUi(1); hdfsPlayer.playSequence([blocks[0]], blocks[1]); }
   }
 
-  /* ==================== SLIDE 9: 4-COLUMN SIDE-BY-SIDE DATA EVOLUTION (NO SPOILERS) ==================== */
+  /* ==================== SLIDE 9: 4-COLUMN DATA EVOLUTION ==================== */
   const EVO_NOTES = [
     'Lệnh nạp: hdfs dfs -put /work/dataset/email-Eu-core.txt /data/pagerank/snap/  →  Lưu nguyên gốc 25.571 cặp cạnh "u v" cách nhau dấu cách.',
-    'Lệnh tiền xử lý: run.py initialize()  →  Gộp danh sách kề 3 cột Tab (node · 1/1005 · links), gán ký hiệu "-" cho 137 nút cụt như nút 78.',
-    'Trong MapReduce (Vòng 1 & 2): Mapper phát cấu trúc S và đóng góp C = rank / out(u); Shuffle gom theo khóa node về 2 Reducer, đồng thời gom Counter DanglingMass.',
-    'Đầu ra HDFS: .../iter-002/part-00000 & part-00001  →  Giữ đúng cấu trúc 3 cột TSV với điểm PageRank mới để sẵn sàng lặp tiếp hoặc kiểm chứng.'
+    'Tiền xử lý: run.py initialize()  →  Gộp danh sách kề 3 cột Tab (node · 1/1005 · links), gán "-" cho 137 nút cụt như nút 78.',
+    'Trong MapReduce (Vòng 1 & 2): Mapper phát cấu trúc S và đóng góp C = rank / out(u); Shuffle gom theo khóa node về 2 Reducer, kèm Counter DanglingMass.',
+    'Đầu ra HDFS: .../iter-002/part-00000 & part-00001  →  Giữ đúng chuẩn 3 cột TSV với điểm mới để sẵn sàng lặp tiếp hoặc kiểm chứng.'
   ];
 
   function selectEvoCol(idx) {
@@ -598,7 +626,7 @@ updated  = FOREACH incoming GENERATE node,
     selectEvoCol(Math.min(s.querySelectorAll('.frag-trigger.visible').length, 3));
   }
 
-  /* ==================== SLIDE 10: DEMO 3 — REALISTIC YARN BENCHMARK ==================== */
+  /* ==================== SLIDE 10: DEMO 3 — YARN (ZERO SCROLLBAR) ==================== */
   let yarnPlayer = null;
   let lastYarnStep = -1;
 
@@ -613,6 +641,13 @@ updated  = FOREACH incoming GENERATE node,
     if (mt) mt.textContent = metaTxt;
   }
 
+  function setNmLoad(txt1, txt2) {
+    const a = document.getElementById('nm1-load');
+    const b = document.getElementById('nm2-load');
+    if (a) a.textContent = txt1;
+    if (b) b.textContent = txt2;
+  }
+
   function setGantt(sel, on) {
     document.querySelectorAll(sel).forEach(el => el.classList.toggle('lit', !!on));
   }
@@ -621,6 +656,7 @@ updated  = FOREACH incoming GENERATE node,
     setYarnCard('py', 0, 'st-wait', 'WAITING', 'Chờ gửi lệnh benchmark.ps1...', true);
     setYarnCard('java', 0, 'st-wait', 'QUEUED', 'Chờ sau Python Streaming', false);
     setYarnCard('pig', 0, 'st-wait', 'QUEUED', 'Chờ sau Java MapReduce', false);
+    setNmLoad('0 / 1280 MB', '0 / 1280 MB');
     setGantt('.g-seg', false);
   }
 
@@ -628,46 +664,45 @@ updated  = FOREACH incoming GENERATE node,
     return [
       {
         cmd: '.\\benchmark.ps1 -Run email-eu-core-bench01 -Iterations 2 -Reducers 2',
-        charMs: 17,
+        charMs: 16,
         showNextPrompt: false,
         doneLabel: 'Python vòng 1 xong',
         lines: [
-          { delay: 250, cls: 'wt-py', html: 'Starting python (2 iterations)' },
-          { delay: 200, html: 'python iteration 1/2 (1005 vertices)' },
-          { delay: 300, cls: 'wt-d', html: '14:49:30 Submitted application_1797864331505_0001', onShow() { setYarnCard('py', 8, 'st-acc', 'ACCEPTED', 'application_1797864331505_0001 (Vòng 1/2)', true); } },
-          { delay: 400, cls: 'wt-hl', html: '14:49:47 INFO Job: <span class="wt-w">map 0% reduce 0%</span>', onShow() { setYarnCard('py', 18, 'st-run', 'RUNNING · map 0%', 'job_..._0001 đang khởi chạy Map tasks', true); } },
-          { delay: 400, cls: 'wt-hl', html: '14:49:57 INFO Job: <span class="wt-w">map 50% reduce 0%</span>', onShow() { setYarnCard('py', 34, 'st-run', 'RUNNING · map 50%', 'job_..._0001 · Map 1/2 xong', true); } },
-          { delay: 400, cls: 'wt-hl', html: '14:50:06 INFO Job: <span class="wt-w">map 100% reduce 0%</span>', onShow() { setYarnCard('py', 46, 'st-run', 'RUNNING · reduce 0%', 'job_..._0001 · Shuffle 878 KB → 2R', true); } },
-          { delay: 360, cls: 'wt-hl-ok', html: '14:50:09 INFO Job: <span class="wt-ok">map 100% reduce 100%</span>', onShow() { setYarnCard('py', 56, 'st-run', 'Vòng 1 xong · 40 s', 'job_..._0001 completed successfully', true); setGantt('.g-py1', true); } }
+          { delay: 220, cls: 'wt-py', html: 'Starting python (2 iterations)' },
+          { delay: 280, cls: 'wt-d', html: '14:49:30 Submitted application_1797864331505_0001', onShow() { setYarnCard('py', 10, 'st-acc', 'ACCEPTED', 'application_1797864331505_0001 (Vòng 1/2)', true); setNmLoad('512 / 1280 MB', '0 / 1280 MB'); } },
+          { delay: 380, cls: 'wt-hl', html: '14:49:47 INFO Job: <span class="wt-w">map 0% reduce 0%</span>', onShow() { setYarnCard('py', 22, 'st-run', 'RUNNING · map 0%', 'job_..._0001 đang khởi chạy Map tasks', true); setNmLoad('1024 / 1280 MB', '512 / 1280 MB'); } },
+          { delay: 380, cls: 'wt-hl', html: '14:49:57 INFO Job: <span class="wt-w">map 50% reduce 0%</span>', onShow() { setYarnCard('py', 36, 'st-run', 'RUNNING · map 50%', 'job_..._0001 · Map 1/2 xong', true); } },
+          { delay: 380, cls: 'wt-hl', html: '14:50:06 INFO Job: <span class="wt-w">map 100% reduce 0%</span>', onShow() { setYarnCard('py', 46, 'st-run', 'RUNNING · reduce 0%', 'job_..._0001 · Shuffle 878 KB → 2R', true); } },
+          { delay: 340, cls: 'wt-hl-ok', html: '14:50:09 INFO Job: <span class="wt-ok">map 100% reduce 100%</span>', onShow() { setYarnCard('py', 56, 'st-run', 'Vòng 1 xong · 40 s', 'job_..._0001 completed successfully', true); setGantt('.g-py1', true); } }
         ]
       },
       {
         showNextPrompt: false,
         doneLabel: 'Python xong (86,9 s)',
         lines: [
-          { delay: 240, cls: 'wt-d', html: '14:50:17 python iteration 2/2 → Submitted application_..._0002', onShow() { setYarnCard('py', 74, 'st-run', 'RUNNING · Vòng 2/2', 'job_..._0002 đang chạy', true); } },
-          { delay: 400, cls: 'wt-d', html: '14:50:46 Job job_1797864331505_0002 completed successfully', onShow() { setYarnCard('py', 100, 'st-ok', 'SUCCEEDED · 86,9 s', 'job_..._0001 (40s) · job_..._0002 (29s)', true); setGantt('.g-py2', true); } },
-          { delay: 180, html: '<span class="wt-py">MapReduce elapsed: 86.9 s</span> <span class="wt-d">(2 job YARN)</span>' }
+          { delay: 220, cls: 'wt-d', html: '14:50:17 iter 2/2 → Submitted application_..._0002', onShow() { setYarnCard('py', 74, 'st-run', 'RUNNING · Vòng 2/2', 'job_..._0002 đang chạy', true); } },
+          { delay: 360, cls: 'wt-d', html: '14:50:46 job_1797864331505_0002 completed successfully', onShow() { setYarnCard('py', 100, 'st-ok', 'SUCCEEDED · 86,9 s', 'job_..._0001 (40s) · job_..._0002 (29s)', true); setGantt('.g-py2', true); setNmLoad('0 / 1280 MB', '0 / 1280 MB'); } },
+          { delay: 160, html: '<span class="wt-py">MapReduce elapsed: 86.9 s</span> <span class="wt-d">(2 job YARN)</span>' }
         ]
       },
       {
         showNextPrompt: false,
         doneLabel: 'Java xong (59,0 s)',
         lines: [
-          { delay: 240, cls: 'wt-jv', html: 'Starting java (2 iterations)', onShow() { setYarnCard('java', 16, 'st-acc', 'ACCEPTED', 'Biên dịch JAR xong → nộp job_..._0003', true); } },
-          { delay: 360, cls: 'wt-d', html: '14:51:09 job_..._0003 (23s) → 14:51:38 job_..._0004 (23s)', onShow() { setYarnCard('java', 68, 'st-run', 'RUNNING · Vòng 2/2', 'JVM native · 2 Map → 2 Reduce', true); } },
-          { delay: 400, html: '<span class="wt-jv">MapReduce elapsed: 59.0 s</span> <span class="wt-ok">Nhanh nhất</span>', onShow() { setYarnCard('java', 100, 'st-ok', 'SUCCEEDED · 59,0 s', 'job_..._0003 (23s) · job_..._0004 (23s)', true); setGantt('.g-java', true); } }
+          { delay: 220, cls: 'wt-jv', html: 'Starting java (2 iterations)', onShow() { setYarnCard('java', 16, 'st-acc', 'ACCEPTED', 'Biên dịch JAR xong → nộp job_..._0003', true); setNmLoad('512 / 1280 MB', '512 / 1280 MB'); } },
+          { delay: 340, cls: 'wt-d', html: '14:51:09 _0003 (23s) → 14:51:38 _0004 (23s) completed', onShow() { setYarnCard('java', 68, 'st-run', 'RUNNING · Vòng 2/2', 'JVM native · 2 Map → 2 Reduce', true); } },
+          { delay: 360, html: '<span class="wt-jv">MapReduce elapsed: 59.0 s</span> <span class="wt-ok">Nhanh nhất</span>', onShow() { setYarnCard('java', 100, 'st-ok', 'SUCCEEDED · 59,0 s', 'job_..._0003 (23s) · job_..._0004 (23s)', true); setGantt('.g-java', true); setNmLoad('0 / 1280 MB', '0 / 1280 MB'); } }
         ]
       },
       {
-        showNextPrompt: true,
+        showNextPrompt: false,
         doneLabel: 'Hoàn tất 3 phiên bản',
         lines: [
-          { delay: 240, cls: 'wt-pg', html: 'Starting pig (2 iterations)', onShow() { setYarnCard('pig', 22, 'st-run', 'RUNNING · job_0005', 'Vòng 1: GROUP ALL (1R)', true); } },
-          { delay: 360, cls: 'wt-d', html: '14:52:22 iter 1: _0005 (28s) → _0006 (31s) · Success!', onShow() { setYarnCard('pig', 56, 'st-run', 'RUNNING · job_0007', 'Vòng 2: GROUP ALL (1R) → COGROUP (2R)', true); } },
-          { delay: 400, cls: 'wt-d', html: '14:53:30 iter 2: _0007 (28s) → _0008 (31s) · Success!', onShow() { setYarnCard('pig', 100, 'st-ok', 'SUCCEEDED · 135,6 s', '_0005→_0006 (v1) · _0007→_0008 (v2)', true); setGantt('.g-pig', true); } },
-          { delay: 180, html: '<span class="wt-pg">MapReduce elapsed: 135.6 s</span> <span class="wt-d">(4 job YARN)</span>' },
-          { delay: 220, cls: 'wt-ok', html: 'Saved: .\\benchmarks\\email-eu-core-bench01\\timings.csv' }
+          { delay: 220, cls: 'wt-pg', html: 'Starting pig (2 iterations)', onShow() { setYarnCard('pig', 24, 'st-run', 'RUNNING · job_0005', 'Vòng 1: GROUP ALL (1R)', true); setNmLoad('512 / 1280 MB', '512 / 1280 MB'); } },
+          { delay: 340, cls: 'wt-d', html: '14:52:22 v1: _0005(28s)→_0006(31s) · Success!', onShow() { setYarnCard('pig', 58, 'st-run', 'RUNNING · job_0007', 'Vòng 2: GROUP ALL → COGROUP', true); } },
+          { delay: 360, cls: 'wt-d', html: '14:53:30 v2: _0007(28s)→_0008(31s) · Success!', onShow() { setYarnCard('pig', 100, 'st-ok', 'SUCCEEDED · 135,6 s', '_0005→_0006 (v1) · _0007→_0008 (v2)', true); setGantt('.g-pig', true); setNmLoad('0 / 1280 MB', '0 / 1280 MB'); } },
+          { delay: 160, html: '<span class="wt-pg">MapReduce elapsed: 135.6 s</span> <span class="wt-d">(4 job YARN)</span>' },
+          { delay: 180, cls: 'wt-ok', html: 'Saved: .\\benchmarks\\email-eu-core-bench01\\timings.csv' }
         ]
       }
     ];
@@ -689,20 +724,22 @@ updated  = FOREACH incoming GENERATE node,
     yarnPlayer.playSequence(blocks.slice(0, step - 1), blocks[step - 1]);
   }
 
-  /* ==================== SLIDE 11: DEMO 4 — REALISTIC TIMINGS.CSV + CHART ==================== */
+  /* ==================== SLIDE 11: DEMO 4 — TIMINGS.CSV (ZERO SCROLLBAR) ==================== */
   let resPlayer = null;
   let lastResStep = -1;
 
   function buildResBlock() {
     return {
       cmd: 'Import-Csv ".\\benchmarks\\email-eu-core-bench01\\timings.csv" | Format-Table',
-      charMs: 16,
+      charMs: 15,
+      showNextPrompt: false,
+      doneLabel: '3 dòng đã nạp',
       lines: [
-        { delay: 240, cls: 'wt-d', html: 'Method  Iterations Reducers MapReduceSeconds ClientSeconds ResultHdfs' },
-        { delay: 140, cls: 'wt-d', html: '------  ---------- -------- ---------------- ------------- ----------' },
-        { delay: 200, html: '<span class="wt-py">python</span>  2          2        <span class="wt-py">86.9</span>             100           /user/hadoop/pagerank/email-eu-core-bench01/python/iter-002' },
-        { delay: 200, html: '<span class="wt-jv">java</span>    2          2        <span class="wt-jv">59</span>               75.3          /user/hadoop/pagerank/email-eu-core-bench01/java/iter-002' },
-        { delay: 200, html: '<span class="wt-pg">pig</span>     2          2        <span class="wt-pg">135.6</span>            147.5         /user/hadoop/pagerank/email-eu-core-bench01/pig/iter-002' }
+        { delay: 220, cls: 'wt-d', html: 'Method  Iterations Reducers MapReduceSeconds ClientSeconds ResultHdfs' },
+        { delay: 120, cls: 'wt-d', html: '------  ---------- -------- ---------------- ------------- ----------' },
+        { delay: 180, html: '<span class="wt-py">python</span>  2          2        <span class="wt-py">86.9</span>             100           /user/hadoop/pagerank/email-eu-core-bench01/python/iter-002' },
+        { delay: 180, html: '<span class="wt-jv">java</span>    2          2        <span class="wt-jv">59</span>               75.3          /user/hadoop/pagerank/email-eu-core-bench01/java/iter-002' },
+        { delay: 180, html: '<span class="wt-pg">pig</span>     2          2        <span class="wt-pg">135.6</span>            147.5         /user/hadoop/pagerank/email-eu-core-bench01/pig/iter-002' }
       ]
     };
   }
