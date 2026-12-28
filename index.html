@@ -76,7 +76,7 @@
               </div>
               <div class="cm-mini">
                 <span class="cm-val">25.571</span>
-                <span class="cm-lbl">Cạnh có hướng</span>
+                <span class="cm-lbl">Directed edges</span>
               </div>
               <div class="cm-mini">
                 <span class="cm-val">2 vòng</span>
@@ -148,13 +148,13 @@
                 </div>
                 <div class="metric-box">
                   <div class="metric-val">25.571</div>
-                  <div class="metric-lbl">Cạnh có&nbsp;hướng</div>
-                  <div class="metric-sub">TB 25,4 cạnh ra / node</div>
+                  <div class="metric-lbl">Directed&nbsp;edges</div>
+                  <div class="metric-sub">TB 25,4 out-edges / node</div>
                   <div class="mini-meter"><div class="mini-meter-fill" style="width:76%;background:var(--python);"></div></div>
                 </div>
                 <div class="metric-box">
                   <div class="metric-val">192,7 KB</div>
-                  <div class="metric-lbl">Tệp cạnh&nbsp;HDFS</div>
+                  <div class="metric-lbl">Tệp edge&nbsp;HDFS</div>
                   <div class="metric-sub">192.698 B · repl = 2</div>
                   <div class="mini-meter"><div class="mini-meter-fill" style="width:100%;background:var(--hdfs);"></div></div>
                 </div>
@@ -179,7 +179,7 @@
                 <span style="font-size: 14px; font-weight: 700; color: var(--ink);">Cấu trúc mạng email-Eu-core</span>
                 <div style="display: flex; gap: 10px; font-size: 11px; color: var(--ink-3); font-weight: 700;">
                   <span><span style="color:#ea580c;">●</span> Top Hub</span>
-                  <span><span style="color:#2563eb;">●</span> Có cạnh ra</span>
+                  <span><span style="color:#2563eb;">●</span> Có out-edge</span>
                   <span><span style="color:#d97706;">●</span> 137 dead node</span>
                 </div>
               </div>
@@ -238,7 +238,7 @@
               </svg>
 
               <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); padding-top: 8px; font-weight: 600;">
-                <span>Mạng email nội bộ · trung bình ≈ 25,4 cạnh/node</span>
+                <span>Mạng email nội bộ · trung bình ≈ 25,4 edges/node</span>
                 <span class="mono">email-Eu-core.txt · 192.698 B</span>
               </div>
             </div>
@@ -248,7 +248,7 @@
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:45]
 - Mở đầu bằng câu hỏi: “Cùng một đồ thị, ba cách triển khai mất bao lâu?”.
-- Dữ liệu thật Stanford SNAP email-Eu-core gồm 1.005 node, 25.571 cạnh có hướng và 137 dead node (chiếm 13,6%, điển hình là node 78 có out=0). Node 160 có bậc ra lớn nhất là 334.
+- Dữ liệu thật Stanford SNAP email-Eu-core gồm 1.005 node, 25.571 directed edges và 137 dead node (chiếm 13,6%, điển hình là node 78 có out=0). Node 160 có out-degree lớn nhất là 334.
         </aside>
       </section>
 
@@ -280,7 +280,7 @@
                 <div class="eq-callouts">
                   <span class="eq-tag" style="background:var(--python-bg);color:var(--python);">Nhảy ngẫu nhiên 15%</span>
                   <span class="eq-tag" style="background:var(--amber-bg);color:var(--amber-fg);">Hoàn trả 137 dead node</span>
-                  <span class="eq-tag" style="background:var(--ok-bg);color:var(--ok);">Truyền theo cạnh 85%</span>
+                  <span class="eq-tag" style="background:var(--ok-bg);color:var(--ok);">Truyền theo edge 85%</span>
                 </div>
               </div>
 
@@ -303,7 +303,7 @@
                       <h3 style="font-size: 15.5px;">Random Surfer (d = 0,85)</h3>
                       <span class="code-chip">0,15 / 1.005</span>
                     </div>
-                    <p style="font-size: 14.2px;">85% đi theo cạnh email, 15% nhảy ngẫu nhiên tránh bẫy vòng&nbsp;kín.</p>
+                    <p style="font-size: 14.2px;">85% đi theo edge email, 15% nhảy ngẫu nhiên tránh bẫy vòng&nbsp;kín.</p>
                   </div>
                 </div>
 
@@ -339,7 +339,7 @@
 
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:50]
-- PageRank không đếm số cạnh đến thuần túy mà truyền uy tín có trọng số: nhận email từ node uy tín gửi chọn lọc giá trị hơn node gửi đại trà.
+- PageRank không đếm số in-edge thuần túy mà truyền uy tín có trọng số: nhận email từ node uy tín gửi chọn lọc giá trị hơn node gửi đại trà.
 - Hệ số suy giảm d = 0,85 tránh bẫy vòng kín; thành phần d·D_t/N hoàn trả điểm của 137 dead node để tổng xác suất luôn bằng 1.
         </aside>
       </section>
@@ -363,7 +363,7 @@
           <div class="g-46-54" style="flex: 1;">
             <div class="graph-2d-card">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                <span class="mono" style="font-size: 12.2px; font-weight: 700; color: var(--ink);">5 node · 5 cạnh · 2 dead node (D, E)</span>
+                <span class="mono" style="font-size: 12.2px; font-weight: 700; color: var(--ink);">5 nodes · 5 edges · 2 dead nodes (D, E)</span>
                 <span class="pill pill-gray mono" style="padding:2px 8px;font-size:10.5px;">d = 0,85 · N = 5</span>
               </div>
 
@@ -417,7 +417,7 @@
                 <thead>
                   <tr>
                     <th>Node</th>
-                    <th>Cạnh ra</th>
+                    <th>Out-edges</th>
                     <th style="text-align: right;">Vòng 0</th>
                     <th style="text-align: right;">Vòng 1</th>
                     <th style="text-align: right;">Vòng 2</th>
@@ -1345,7 +1345,7 @@
                   </tr>
                 </tbody>
               </table>
-              <p style="font-size: 13.2px; color: var(--ink-2); line-height: 1.46; padding: 12px 14px; border-top: 1px solid var(--hairline); background: #fcfcfd; margin-top: auto;">Node <strong class="mono">160</strong> dẫn đầu (334&nbsp;cạnh ra) nhờ nằm ở trung tâm kết nối các node uy tín cao — khớp trực tiếp với nguyên lý phiếu bầu có trọng số đã nêu ở&nbsp;Phần&nbsp;1.</p>
+              <p style="font-size: 13.2px; color: var(--ink-2); line-height: 1.46; padding: 12px 14px; border-top: 1px solid var(--hairline); background: #fcfcfd; margin-top: auto;">Node <strong class="mono">160</strong> dẫn đầu (334&nbsp;out-edges) nhờ nằm ở trung tâm kết nối các node uy tín cao — khớp trực tiếp với nguyên lý phiếu bầu có trọng số đã nêu ở&nbsp;Phần&nbsp;1.</p>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 12px;">
