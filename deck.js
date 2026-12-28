@@ -193,7 +193,7 @@
       const s = window.PageRank3D && window.PageRank3D.get();
       if (!s) return;
       s.step(); iter += 1;
-      if (badge) badge.textContent = `Vòng t = ${iter} · ∑PR = 1,00`;
+      if (badge) badge.textContent = `Iter t = ${iter} · ∑PR = 1,00`;
     });
     document.getElementById('btn-sim-dangling')?.addEventListener('click', () => {
       window.PageRank3D && window.PageRank3D.get()?.danglingWave();
@@ -202,28 +202,28 @@
       const s = window.PageRank3D && window.PageRank3D.get();
       if (!s) return;
       s.reset(); iter = 0;
-      if (badge) badge.textContent = 'Vòng t = 0 · PR₀ = 1/N';
+      if (badge) badge.textContent = 'Iter t = 0 · PR₀ = 1/N';
     });
   }
 
   /* ==================== SLIDE 4: WORKED NUMERICAL EXAMPLE ==================== */
   const WORKED = [
     {
-      label: 'Vòng 0 · Khởi tạo đồng đều (1/5)',
+      label: 'Iter 0 · Uniform init (1/5)',
       formula: 'PR₀(v) = 1/5 = 0,200000\nD₀ = PR₀(D) + PR₀(E) = 0,400000',
-      note: 'Node D và E không có out-edge (-). Nếu bỏ qua D₀, tổng điểm ở vòng 1 sẽ bị hụt mất 0,34.',
+      note: 'Node D và E không có out-edge (-). Nếu bỏ qua D₀, rank sum ở iter 1 sẽ bị hụt mất 0,34.',
       scores: { A: '0,200', B: '0,200', C: '0,200', D: '0,200', E: '0,200' },
       radii:  { A: 24, B: 24, C: 24, D: 24, E: 24 }
     },
     {
-      label: 'Vòng 1 · Tính nền base₁ & cộng đóng góp',
+      label: 'Iter 1 · Tính nền base₁ & cộng đóng góp',
       formula: 'base₁ = (0,15 + 0,85×0,40)/5 = 0,098000\nPR₁(C) = 0,098 + 0,85×(0,1 + 0,2) = 0,353000',
-      note: 'C nhận nửa điểm của A và trọn điểm của B nên tăng vọt lên 0,353. E cô lập chỉ nhận nền base₁ = 0,098.',
+      note: 'C nhận nửa điểm của A và trọn điểm của B nên tăng vọt lên 0,353. Isolated node E chỉ nhận nền base₁ = 0,098.',
       scores: { A: '0,183', B: '0,183', C: '0,353', D: '0,183', E: '0,098' },
       radii:  { A: 23, B: 23, C: 32, D: 23, E: 18 }
     },
     {
-      label: 'Vòng 2 · Cập nhật D₁ = 0,281 → Khớp README.md',
+      label: 'Iter 2 · Cập nhật D₁ = 0,281 → Khớp README.md',
       formula: 'base₂ = (0,15 + 0,85×0,281)/5 = 0,077770\nPR₂(A) = PR₂(D) = 0,07777 + 0,85×0,1765 = 0,227795',
       note: 'A và D nhận uy tín cao từ C nên tăng lên 0,227795; C giữ #1 (0,311095); tổng vẫn đúng 1,000000.',
       scores: { A: '0,228', B: '0,156', C: '0,311', D: '0,228', E: '0,078' },
@@ -258,17 +258,17 @@
   const MR_STAGES = {
     map: {
       title: '1. Map — Phát cấu trúc (S) & chia điểm theo out-degree (C)',
-      desc: 'Đọc 1.005 dòng trạng thái; mỗi node phát 1 bản ghi cấu trúc S và k bản ghi đóng góp C = rank / k tới node đích.',
-      code: 'Input : 160\t0.000995\t2,3,4,8,10,... (334 out-edges)\nEmit S: (160, "S\t2,3,4,8,10,...")\nEmit C: (2,   "C\t0.000002979")  → 26.576 rec/vòng'
+      desc: 'Đọc 1.005 dòng trạng thái; mỗi node phát 1 record cấu trúc S và k record đóng góp C = rank / k tới node đích.',
+      code: 'Input : 160\t0.000995\t2,3,4,8,10,... (334 out-edges)\nEmit S: (160, "S\t2,3,4,8,10,...")\nEmit C: (2,   "C\t0.000002979")  → 26.576 rec/iter'
     },
     shuffle: {
       title: '2. Shuffle & Sort — Gom toàn bộ thông điệp về 2 Reducer',
       desc: 'Phân hoạch theo khóa node (hash % 2) để cấu trúc S và đóng góp C của cùng một node hội tụ tại đúng 1 reducer.',
-      code: 'Reducer 0 ← nhóm node chẵn (0, 2, 62, 86, 160...)\nReducer 1 ← nhóm node lẻ   (5, 78, 107...)\nShuffle: 852–878 KB/vòng · 0 Failed Shuffles'
+      code: 'Partition 0 → Reducer 0  (hash(node) % 2 == 0)\nPartition 1 → Reducer 1  (hash(node) % 2 == 1)\nShuffle: 852–878 KB/iter · 0 Failed Shuffles'
     },
     reduce: {
-      title: '3. Reduce — Cộng đóng góp đến & ghi trạng thái vòng mới',
-      desc: 'Khôi phục danh sách kề từ S, cộng dồn toàn bộ C thành inbound, tính hạng mới rồi ghi part-r-0000* ra HDFS.',
+      title: '3. Reduce — Cộng đóng góp đến & ghi trạng thái iteration mới',
+      desc: 'Khôi phục adjacency list từ S, cộng dồn toàn bộ C thành inbound, tính hạng mới rồi ghi part-r-0000* ra HDFS.',
       code: 'base = (1 - 0.85 + 0.85 * dangling_mass) / 1005\nrank = base + 0.85 * inbound\nOutput: /user/hadoop/pagerank/.../iter-001/part-*'
     },
     dangling: {
@@ -327,10 +327,10 @@
     python: {
       meta: 'python/mapper.py + reducer.py',
       lang: 'Python 3',
-      loc: '44 dòng',
+      loc: '44 LOC',
       danglingMode: 'Counter stderr',
       jobs: '2 job YARN',
-      badge: '1 job / vòng · 2 job YARN',
+      badge: '1 job / iter · 2 job YARN',
       badgeCls: 'pill-py',
       lines: [
         { html: '<span class="tk-com"># mapper.py — phát cấu trúc S và chia điểm C</span>' },
@@ -352,30 +352,30 @@
 `<svg viewBox="0 0 440 120" style="width:100%;height:112px;display:block;">
   <defs><marker id="a-py" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#2563eb"/></marker></defs>
   <rect x="6" y="14" width="188" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="100" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d4ed8">Vòng 1 · job_0001</text>
+  <text x="100" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d4ed8">Iter 1 · job_0001</text>
   <text x="100" y="59" text-anchor="middle" font-size="11" fill="#334155">2 Map → 2 Reduce (pipe)</text>
   <rect x="24" y="70" width="152" height="22" rx="5" fill="#fffaeb" stroke="#f59e0b"/>
   <text x="100" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b54708">Counter: DanglingMass</text>
   <line x1="196" y1="59" x2="240" y2="59" stroke="#2563eb" stroke-width="2" marker-end="url(#a-py)"/>
   <rect x="246" y="14" width="188" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
-  <text x="340" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d4ed8">Vòng 2 · job_0002</text>
+  <text x="340" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1d4ed8">Iter 2 · job_0002</text>
   <text x="340" y="59" text-anchor="middle" font-size="11" fill="#334155">Đọc iter-001 + Counter</text>
   <rect x="264" y="70" width="152" height="22" rx="5" fill="#ecfdf3" stroke="#15803d"/>
   <text x="340" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">Tổng: 2 job YARN</text>
 </svg>`,
       points: [
         'Chạy tiến trình Python ngoài JVM, trao đổi qua <span class="code-chip">stdin/stdout</span>.',
-        'Gom dead node bằng Hadoop Counter (<span class="code-chip">stderr</span>) nên chỉ cần <strong>1&nbsp;job/vòng</strong>.',
-        'Đánh đổi: tốn chi phí khởi tạo subprocess và tuần tự hóa&nbsp;text.'
+        'Gom dead node bằng Hadoop Counter (<span class="code-chip">stderr</span>) nên chỉ cần <strong>1&nbsp;job/iter</strong>.',
+        'Đánh đổi: tốn chi phí khởi tạo subprocess và text&nbsp;serialization.'
       ]
     },
     java: {
       meta: 'java/PageRank.java',
       lang: 'Java (JDK 17)',
-      loc: '90 dòng',
+      loc: '90 LOC',
       danglingMode: 'Counter JVM',
       jobs: '2 job YARN',
-      badge: '1 job / vòng · 2 job YARN',
+      badge: '1 job / iter · 2 job YARN',
       badgeCls: 'pill-java',
       lines: [
         { html: '<span class="tk-com">// RankMapper — chạy trực tiếp trong JVM container</span>' },
@@ -398,30 +398,30 @@
 `<svg viewBox="0 0 440 120" style="width:100%;height:112px;display:block;">
   <defs><marker id="a-jv" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,1 L9,5 L0,9 z" fill="#ea580c"/></marker></defs>
   <rect x="6" y="14" width="188" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
-  <text x="100" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#c2410c">Vòng 1 · job_0003</text>
+  <text x="100" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#c2410c">Iter 1 · job_0003</text>
   <text x="100" y="59" text-anchor="middle" font-size="11" fill="#334155">1 Map → 2 Reduce (JVM)</text>
   <rect x="24" y="70" width="152" height="22" rx="5" fill="#fffaeb" stroke="#f59e0b"/>
   <text x="100" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b54708">Native Counter: Dangling</text>
   <line x1="196" y1="59" x2="240" y2="59" stroke="#ea580c" stroke-width="2" marker-end="url(#a-jv)"/>
   <rect x="246" y="14" width="188" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
-  <text x="340" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#c2410c">Vòng 2 · job_0004</text>
+  <text x="340" y="39" text-anchor="middle" font-size="12.5" font-weight="800" fill="#c2410c">Iter 2 · job_0004</text>
   <text x="340" y="59" text-anchor="middle" font-size="11" fill="#334155">2 Map → 2 Reduce (JVM)</text>
   <rect x="264" y="70" width="152" height="22" rx="5" fill="#ecfdf3" stroke="#15803d"/>
   <text x="340" y="85" text-anchor="middle" font-size="10.5" font-weight="700" fill="#15803d">Tổng: 2 job YARN</text>
 </svg>`,
       points: [
         'Chạy native trong JVM container, không mở tiến trình phụ bên&nbsp;ngoài.',
-        'Dùng <span class="code-chip">context.getCounter()</span> gom dead node trong cùng <strong>1&nbsp;job/vòng</strong>.',
-        'Kiểm soát tài nguyên sát nhất, đánh đổi bằng mã nguồn dài hơn (90&nbsp;dòng).'
+        'Dùng <span class="code-chip">context.getCounter()</span> gom dead node trong cùng <strong>1&nbsp;job/iter</strong>.',
+        'Kiểm soát tài nguyên sát nhất, đánh đổi bằng mã nguồn dài hơn (90&nbsp;LOC).'
       ]
     },
     pig: {
       meta: 'pig/iterate.pig',
       lang: 'Pig Latin 0.18',
-      loc: '21 dòng',
+      loc: '21 LOC',
       danglingMode: 'GROUP ALL (1R)',
       jobs: '4 job YARN',
-      badge: '2 job / vòng · 4 job YARN',
+      badge: '2 job / iter · 4 job YARN',
       badgeCls: 'pill-pig',
       lines: [
         { html: '<span class="tk-kw">SET</span> default_parallel $reducers;' },
@@ -445,29 +445,29 @@
   <text x="52" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#b54708">job_0005</text>
   <text x="52" y="56" text-anchor="middle" font-size="10" fill="#78350f">GROUP ALL</text>
   <text x="52" y="72" text-anchor="middle" font-size="10" fill="#78350f">1M · 1R</text>
-  <text x="52" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#b54708">Vòng 1A</text>
+  <text x="52" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#b54708">Iter 1A</text>
   <line x1="102" y1="59" x2="115" y2="59" stroke="#7c3aed" stroke-width="1.8"/>
   <rect x="117" y="14" width="96" height="90" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
   <text x="165" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#6d28d9">job_0006</text>
   <text x="165" y="56" text-anchor="middle" font-size="10" fill="#4c1d95">COGROUP</text>
   <text x="165" y="72" text-anchor="middle" font-size="10" fill="#4c1d95">2M · 2R</text>
-  <text x="165" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Vòng 1B</text>
+  <text x="165" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Iter 1B</text>
   <line x1="215" y1="59" x2="228" y2="59" stroke="#7c3aed" stroke-width="1.8"/>
   <rect x="230" y="14" width="96" height="90" rx="8" fill="#fffaeb" stroke="#f59e0b" stroke-width="1.6"/>
   <text x="278" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#b54708">job_0007</text>
   <text x="278" y="56" text-anchor="middle" font-size="10" fill="#78350f">GROUP ALL</text>
   <text x="278" y="72" text-anchor="middle" font-size="10" fill="#78350f">1M · 1R</text>
-  <text x="278" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#b54708">Vòng 2A</text>
+  <text x="278" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#b54708">Iter 2A</text>
   <line x1="328" y1="59" x2="341" y2="59" stroke="#7c3aed" stroke-width="1.8"/>
   <rect x="343" y="14" width="93" height="90" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
   <text x="389" y="38" text-anchor="middle" font-size="11" font-weight="800" fill="#6d28d9">job_0008</text>
   <text x="389" y="56" text-anchor="middle" font-size="10" fill="#4c1d95">COGROUP</text>
   <text x="389" y="72" text-anchor="middle" font-size="10" fill="#4c1d95">2M · 2R</text>
-  <text x="389" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Vòng 2B</text>
+  <text x="389" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="#6d28d9">Iter 2B</text>
 </svg>`,
       points: [
-        'Ngắn gọn nhất (21&nbsp;dòng), diễn đạt trực tiếp bằng phép <span class="code-chip">COGROUP</span>.',
-        'Lệnh <span class="code-chip">GROUP dangling ALL</span> buộc tạo <strong>1&nbsp;job riêng (1&nbsp;reducer)</strong> mỗi vòng.',
+        'Ngắn gọn nhất (21&nbsp;LOC), diễn đạt trực tiếp bằng phép <span class="code-chip">COGROUP</span>.',
+        'Lệnh <span class="code-chip">GROUP dangling ALL</span> buộc tạo <strong>1&nbsp;job riêng (1&nbsp;reducer)</strong> mỗi iteration.',
         'Tổng <strong>4 job YARN nối tiếp</strong> làm tăng gấp đôi số lần khởi tạo&nbsp;job.'
       ]
     }
@@ -497,8 +497,8 @@
   /* ==================== SLIDE 7: DOCKER DESKTOP ==================== */
   const DK_NODES = {
     namenode:        { name: 'namenode',        role: 'HDFS Master',       img: 'apache/hadoop:3.4.2',          port: '19870:9870 · RPC 8020', mem: 'Volume namenode-data',  note: 'Quản lý metadata cây thư mục và ánh xạ block cho email-Eu-core.txt (1 block, replication=2).' },
-    datanode1:       { name: 'datanode1',       role: 'HDFS Worker #1',    img: 'apache/hadoop:3.4.2',          port: 'Internal bridge',       mem: 'Volume datanode1-data', note: 'Lưu bản sao block #1 (192.698 byte) và phân mảnh kết quả iter-001, iter-002.' },
-    datanode2:       { name: 'datanode2',       role: 'HDFS Worker #2',    img: 'apache/hadoop:3.4.2',          port: 'Internal bridge',       mem: 'Volume datanode2-data', note: 'Lưu bản sao block #2 (Live_repl=2), đảm bảo dữ liệu sẵn sàng trên cả 2 node.' },
+    datanode1:       { name: 'datanode1',       role: 'HDFS Worker #1',    img: 'apache/hadoop:3.4.2',          port: 'Internal bridge',       mem: 'Volume datanode1-data', note: 'Lưu block replica #1 (192.698 byte) và phân mảnh kết quả iter-001, iter-002.' },
+    datanode2:       { name: 'datanode2',       role: 'HDFS Worker #2',    img: 'apache/hadoop:3.4.2',          port: 'Internal bridge',       mem: 'Volume datanode2-data', note: 'Lưu block replica #2 (Live_repl=2), đảm bảo dữ liệu sẵn sàng trên cả 2 node.' },
     resourcemanager: { name: 'resourcemanager', role: 'YARN Master',       img: 'apache/hadoop:3.4.2',          port: '18088:8088',            mem: 'CapacityScheduler',     note: 'Tiếp nhận 8 ứng dụng YARN (_0001.._0008), lập lịch container 512 MB cho AM, Map và Reduce.' },
     nodemanager1:    { name: 'nodemanager1',    role: 'YARN Worker #1',    img: 'pagerank-hadoop-worker:3.4.2', port: 'mapreduce_shuffle',     mem: '1.280 MB · 2 vCore',    note: 'Chạy container Map/Reduce/AM (512 MB, -Xmx384m). Cài sẵn Python 3 cho Hadoop Streaming.' },
     nodemanager2:    { name: 'nodemanager2',    role: 'YARN Worker #2',    img: 'pagerank-hadoop-worker:3.4.2', port: 'mapreduce_shuffle',     mem: '1.280 MB · 2 vCore',    note: 'Chạy song song reducer thứ 2, nâng tổng năng lực toàn cụm lên 2.560 MB RAM và 4 vCore.' },
@@ -600,8 +600,8 @@
   /* ==================== SLIDE 9: 4-COLUMN DATA EVOLUTION ==================== */
   const EVO_NOTES = [
     'Lệnh nạp: hdfs dfs -put /work/dataset/email-Eu-core.txt /data/pagerank/snap/  →  Lưu nguyên gốc 25.571 cặp edge "u v" cách nhau dấu cách.',
-    'Tiền xử lý: run.py initialize()  →  Gộp danh sách kề 3 cột Tab (node · 1/1005 · links), gán "-" cho 137 dead node như node 78.',
-    'Trong MapReduce (Vòng 1 & 2): Mapper phát cấu trúc S và đóng góp C = rank / out(u); Shuffle gom theo khóa node về 2 Reducer, kèm Counter DanglingMass.',
+    'Tiền xử lý: run.py initialize()  →  Gộp adjacency list 3 cột Tab (node · 1/1005 · links), gán "-" cho 137 dead node như node 78.',
+    'Trong MapReduce (Iter 1 & 2): Mapper phát cấu trúc S và đóng góp C = rank / out(u); Shuffle gom theo khóa node về 2 Reducer, kèm Counter DanglingMass.',
     'Đầu ra HDFS: .../iter-002/part-00000 & part-00001  →  Giữ đúng chuẩn 3 cột TSV với điểm mới để sẵn sàng lặp tiếp hoặc kiểm chứng.'
   ];
 
@@ -666,21 +666,21 @@
         cmd: '.\\benchmark.ps1 -Run email-eu-core-bench01 -Iterations 2 -Reducers 2',
         charMs: 16,
         showNextPrompt: false,
-        doneLabel: 'Python vòng 1 xong',
+        doneLabel: 'Python iter 1 xong',
         lines: [
           { delay: 220, cls: 'wt-py', html: 'Starting python (2 iterations)' },
-          { delay: 280, cls: 'wt-d', html: '14:49:30 Submitted application_1797864331505_0001', onShow() { setYarnCard('py', 10, 'st-acc', 'ACCEPTED', 'application_1797864331505_0001 (Vòng 1/2)', true); setNmLoad('512 / 1280 MB', '0 / 1280 MB'); } },
+          { delay: 280, cls: 'wt-d', html: '14:49:30 Submitted application_1797864331505_0001', onShow() { setYarnCard('py', 10, 'st-acc', 'ACCEPTED', 'application_1797864331505_0001 (Iter 1/2)', true); setNmLoad('512 / 1280 MB', '0 / 1280 MB'); } },
           { delay: 380, cls: 'wt-hl', html: '14:49:47 INFO Job: <span class="wt-w">map 0% reduce 0%</span>', onShow() { setYarnCard('py', 22, 'st-run', 'RUNNING · map 0%', 'job_..._0001 đang khởi chạy Map tasks', true); setNmLoad('1024 / 1280 MB', '512 / 1280 MB'); } },
           { delay: 380, cls: 'wt-hl', html: '14:49:57 INFO Job: <span class="wt-w">map 50% reduce 0%</span>', onShow() { setYarnCard('py', 36, 'st-run', 'RUNNING · map 50%', 'job_..._0001 · Map 1/2 xong', true); } },
           { delay: 380, cls: 'wt-hl', html: '14:50:06 INFO Job: <span class="wt-w">map 100% reduce 0%</span>', onShow() { setYarnCard('py', 46, 'st-run', 'RUNNING · reduce 0%', 'job_..._0001 · Shuffle 878 KB → 2R', true); } },
-          { delay: 340, cls: 'wt-hl-ok', html: '14:50:09 INFO Job: <span class="wt-ok">map 100% reduce 100%</span>', onShow() { setYarnCard('py', 56, 'st-run', 'Vòng 1 xong · 40 s', 'job_..._0001 completed successfully', true); setGantt('.g-py1', true); } }
+          { delay: 340, cls: 'wt-hl-ok', html: '14:50:09 INFO Job: <span class="wt-ok">map 100% reduce 100%</span>', onShow() { setYarnCard('py', 56, 'st-run', 'Iter 1 xong · 40 s', 'job_..._0001 completed successfully', true); setGantt('.g-py1', true); } }
         ]
       },
       {
         showNextPrompt: false,
         doneLabel: 'Python xong (86,9 s)',
         lines: [
-          { delay: 220, cls: 'wt-d', html: '14:50:17 iter 2/2 → Submitted application_..._0002', onShow() { setYarnCard('py', 74, 'st-run', 'RUNNING · Vòng 2/2', 'job_..._0002 đang chạy', true); } },
+          { delay: 220, cls: 'wt-d', html: '14:50:17 iter 2/2 → Submitted application_..._0002', onShow() { setYarnCard('py', 74, 'st-run', 'RUNNING · Iter 2/2', 'job_..._0002 đang chạy', true); } },
           { delay: 360, cls: 'wt-d', html: '14:50:46 job_1797864331505_0002 completed successfully', onShow() { setYarnCard('py', 100, 'st-ok', 'SUCCEEDED · 86,9 s', 'job_..._0001 (40s) · job_..._0002 (29s)', true); setGantt('.g-py2', true); setNmLoad('0 / 1280 MB', '0 / 1280 MB'); } },
           { delay: 160, html: '<span class="wt-py">MapReduce elapsed: 86.9 s</span> <span class="wt-d">(2 job YARN)</span>' }
         ]
@@ -689,8 +689,8 @@
         showNextPrompt: false,
         doneLabel: 'Java xong (59,0 s)',
         lines: [
-          { delay: 220, cls: 'wt-jv', html: 'Starting java (2 iterations)', onShow() { setYarnCard('java', 16, 'st-acc', 'ACCEPTED', 'Biên dịch JAR xong → nộp job_..._0003', true); setNmLoad('512 / 1280 MB', '512 / 1280 MB'); } },
-          { delay: 340, cls: 'wt-d', html: '14:51:09 _0003 (23s) → 14:51:38 _0004 (23s) completed', onShow() { setYarnCard('java', 68, 'st-run', 'RUNNING · Vòng 2/2', 'JVM native · 2 Map → 2 Reduce', true); } },
+          { delay: 220, cls: 'wt-jv', html: 'Starting java (2 iterations)', onShow() { setYarnCard('java', 16, 'st-acc', 'ACCEPTED', 'Build JAR xong → nộp job_..._0003', true); setNmLoad('512 / 1280 MB', '512 / 1280 MB'); } },
+          { delay: 340, cls: 'wt-d', html: '14:51:09 _0003 (23s) → 14:51:38 _0004 (23s) completed', onShow() { setYarnCard('java', 68, 'st-run', 'RUNNING · Iter 2/2', 'JVM native · 2 Map → 2 Reduce', true); } },
           { delay: 360, html: '<span class="wt-jv">MapReduce elapsed: 59.0 s</span> <span class="wt-ok">Nhanh nhất</span>', onShow() { setYarnCard('java', 100, 'st-ok', 'SUCCEEDED · 59,0 s', 'job_..._0003 (23s) · job_..._0004 (23s)', true); setGantt('.g-java', true); setNmLoad('0 / 1280 MB', '0 / 1280 MB'); } }
         ]
       },
@@ -698,8 +698,8 @@
         showNextPrompt: false,
         doneLabel: 'Hoàn tất 3 phiên bản',
         lines: [
-          { delay: 220, cls: 'wt-pg', html: 'Starting pig (2 iterations)', onShow() { setYarnCard('pig', 24, 'st-run', 'RUNNING · job_0005', 'Vòng 1: GROUP ALL (1R)', true); setNmLoad('512 / 1280 MB', '512 / 1280 MB'); } },
-          { delay: 340, cls: 'wt-d', html: '14:52:22 v1: _0005(28s)→_0006(31s) · Success!', onShow() { setYarnCard('pig', 58, 'st-run', 'RUNNING · job_0007', 'Vòng 2: GROUP ALL → COGROUP', true); } },
+          { delay: 220, cls: 'wt-pg', html: 'Starting pig (2 iterations)', onShow() { setYarnCard('pig', 24, 'st-run', 'RUNNING · job_0005', 'Iter 1: GROUP ALL (1R)', true); setNmLoad('512 / 1280 MB', '512 / 1280 MB'); } },
+          { delay: 340, cls: 'wt-d', html: '14:52:22 v1: _0005(28s)→_0006(31s) · Success!', onShow() { setYarnCard('pig', 58, 'st-run', 'RUNNING · job_0007', 'Iter 2: GROUP ALL → COGROUP', true); } },
           { delay: 360, cls: 'wt-d', html: '14:53:30 v2: _0007(28s)→_0008(31s) · Success!', onShow() { setYarnCard('pig', 100, 'st-ok', 'SUCCEEDED · 135,6 s', '_0005→_0006 (v1) · _0007→_0008 (v2)', true); setGantt('.g-pig', true); setNmLoad('0 / 1280 MB', '0 / 1280 MB'); } },
           { delay: 160, html: '<span class="wt-pg">MapReduce elapsed: 135.6 s</span> <span class="wt-d">(4 job YARN)</span>' },
           { delay: 180, cls: 'wt-ok', html: 'Saved: .\\benchmarks\\email-eu-core-bench01\\timings.csv' }
@@ -718,7 +718,7 @@
     const blocks = buildYarnBlocks();
     resetYarnUi();
     if (step === 0) { yarnPlayer.idlePrompt(); return; }
-    if (step >= 2) { setYarnCard('py', 56, 'st-run', 'Vòng 1 xong · 40 s', 'job_..._0001 completed', true); setGantt('.g-py1', true); }
+    if (step >= 2) { setYarnCard('py', 56, 'st-run', 'Iter 1 xong · 40 s', 'job_..._0001 completed', true); setGantt('.g-py1', true); }
     if (step >= 3) { setYarnCard('py', 100, 'st-ok', 'SUCCEEDED · 86,9 s', 'job_..._0001 (40s) · job_..._0002 (29s)', true); setGantt('.g-py2', true); }
     if (step >= 4) { setYarnCard('java', 100, 'st-ok', 'SUCCEEDED · 59,0 s', 'job_..._0003 (23s) · job_..._0004 (23s)', true); setGantt('.g-java', true); }
     yarnPlayer.playSequence(blocks.slice(0, step - 1), blocks[step - 1]);
@@ -791,7 +791,7 @@
   const LOG_DATA = {
     java: `E:\\PageRank-BigData\\benchmarks\\email-eu-core-bench01\\java.log
 ------------------------------------------------------------------
-Vòng 1 · job_1797864331505_0003 (14:51:09 → 14:51:32 · 23 s)
+Iter 1 · job_1797864331505_0003 (14:51:09 → 14:51:32 · 23 s)
   Launched map tasks = 1  |  Launched reduce tasks = 2
   Map input records  = 1005 | Map output records = 26576
   Reduce shuffle     = 852.499 bytes | Reduce output = 1005
@@ -799,14 +799,14 @@ Vòng 1 · job_1797864331505_0003 (14:51:09 → 14:51:32 · 23 s)
   CPU time spent     = 6.080 ms  |  GC time = 322 ms
   DANGLING_MASS      = 49243258051972
 
-Vòng 2 · job_1797864331505_0004 (14:51:38 → 14:52:01 · 23 s)
+Iter 2 · job_1797864331505_0004 (14:51:38 → 14:52:01 · 23 s)
   All map tasks      = 8.569 ms  |  All reduce tasks = 10.150 ms
   DANGLING_MASS      = 40890618050650
 → MapReduceSeconds: 59,0 s   |   ClientSeconds: 75,3 s`,
 
     python: `E:\\PageRank-BigData\\benchmarks\\email-eu-core-bench01\\python.log
 ------------------------------------------------------------------
-Vòng 1 · job_1797864331505_0001 (14:49:30 → 14:50:10 · 40 s)
+Iter 1 · job_1797864331505_0001 (14:49:30 → 14:50:10 · 40 s)
   Launched map tasks = 2  |  Launched reduce tasks = 2
   Map input records  = 1005 | Map output records = 26576
   Reduce shuffle     = 878.082 bytes | Reduce output = 1005
@@ -814,18 +814,18 @@ Vòng 1 · job_1797864331505_0001 (14:49:30 → 14:50:10 · 40 s)
   CPU time spent     = 11.360 ms | GC time = 624 ms
   PageRank Counter   : DanglingMass = 49243258051972
 
-Vòng 2 · job_1797864331505_0002 (14:50:17 → 14:50:46 · 29 s)
+Iter 2 · job_1797864331505_0002 (14:50:17 → 14:50:46 · 29 s)
   All map tasks      = 15.977 ms | All reduce tasks = 10.783 ms
   PageRank Counter   : DanglingMass = 40890618050650
 → MapReduceSeconds: 86,9 s   |   ClientSeconds: 100,0 s`,
 
     pig: `E:\\PageRank-BigData\\benchmarks\\email-eu-core-bench01\\pig.log
 ------------------------------------------------------------------
-Vòng 1 (14:52:22 → 14:53:21 · 2 job nối tiếp):
+Iter 1 (14:52:22 → 14:53:21 · 2 job nối tiếp):
   job_0005 | Maps=1 Reduces=1 | Map 5s   Reduce 3s | MULTI_QUERY,COMBINER (dangling,total)
   job_0006 | Maps=2 Reduces=2 | Map 5-7s Reduce 7s | COGROUP (joined,updated)
 
-Vòng 2 (14:53:30 → 14:54:29 · 2 job nối tiếp):
+Iter 2 (14:53:30 → 14:54:29 · 2 job nối tiếp):
   job_0007 | Maps=1 Reduces=1 | Map 5s   Reduce 3s | MULTI_QUERY,COMBINER (dangling,total)
   job_0008 | Maps=2 Reduces=2 | Map 5-7s Reduce 6s | COGROUP (joined,updated)
 → MapReduceSeconds: 135,6 s (4 job YARN)  |  ClientSeconds: 147,5 s`

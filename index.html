@@ -26,7 +26,7 @@
           <div class="cover-left">
             <span class="cover-eyebrow">● BÀI THỰC HÀNH BENCHMARK &amp; KIỂM&nbsp;CHỨNG</span>
             <h1 class="cover-h1">So sánh ba cách triển khai<br />PageRank trên Hadoop</h1>
-            <p class="cover-lead">Thực nghiệm hiệu năng và kiểm chứng độ chính xác trên đồ thị email thực tế bằng Python Streaming, Java MapReduce và Apache Pig&nbsp;0.18.0.</p>
+            <p class="cover-lead">Thực nghiệm hiệu năng và kiểm chứng độ chính xác trên email graph thực tế bằng Python Streaming, Java MapReduce và Apache Pig&nbsp;0.18.0.</p>
             <div class="cover-stack">
               <span class="stack-chip"><img src="assets/logos/python.svg" alt="Python" class="logo sm" /> Python Streaming</span>
               <span class="stack-chip"><img src="assets/logos/java.svg" alt="Java" class="logo sm" /> Java MapReduce</span>
@@ -79,7 +79,7 @@
                 <span class="cm-lbl">Directed edges</span>
               </div>
               <div class="cm-mini">
-                <span class="cm-val">2 vòng</span>
+                <span class="cm-val">2 iterations</span>
                 <span class="cm-lbl">d = 0,85 · 2 reducer</span>
               </div>
               <div class="cm-mini">
@@ -124,7 +124,7 @@
         <div class="hd">
           <div class="hd-left">
             <span class="kicker">Phần 1 · Đặt vấn đề</span>
-            <h2 class="title">Câu hỏi thực nghiệm &amp; Đồ thị email-Eu-core</h2>
+            <h2 class="title">Câu hỏi thực nghiệm &amp; Email graph email-Eu-core</h2>
           </div>
           <div class="hd-right">
             <a href="https://snap.stanford.edu/data/email-Eu-core.html" target="_blank" rel="noreferrer" class="pill pill-gray">Stanford&nbsp;SNAP</a>
@@ -135,7 +135,7 @@
           <div class="g-52-48" style="flex: 1;">
             <div style="display: flex; flex-direction: column; gap: 13px;">
               <div class="hero-quote">
-                <h3>“Cùng một đồ thị, ba cách triển khai mất bao&nbsp;lâu?”</h3>
+                <h3>“Cùng một graph, ba cách triển khai mất bao&nbsp;lâu?”</h3>
                 <p>Cố định dữ liệu, cụm Hadoop&nbsp;3.4.2 và tham số PageRank; chỉ thay đổi công cụ lập trình trên&nbsp;MapReduce.</p>
               </div>
 
@@ -164,12 +164,12 @@
                 <div class="panel accent-py" style="justify-content: center;">
                   <span class="pill pill-py" style="align-self:flex-start;">Mục tiêu 1</span>
                   <h3 style="font-size: 16px;">Đo hiệu năng thực&nbsp;tế</h3>
-                  <p style="font-size: 13.8px;">So sánh thời gian 2&nbsp;vòng trên YARN (<span class="code-chip">MapReduceSeconds</span>) và tổng lệnh từ&nbsp;client.</p>
+                  <p style="font-size: 13.8px;">So sánh thời gian 2&nbsp;iterations trên YARN (<span class="code-chip">MapReduceSeconds</span>) và tổng lệnh từ&nbsp;client.</p>
                 </div>
                 <div class="panel accent-ok" style="justify-content: center;">
                   <span class="pill pill-ok" style="align-self:flex-start;">Mục tiêu 2</span>
                   <h3 style="font-size: 16px;">Kiểm chứng tính đúng&nbsp;đắn</h3>
-                  <p style="font-size: 13.8px;">Đảm bảo đủ 1.005&nbsp;node, tổng điểm ≈&nbsp;1 và khớp Top&nbsp;5 với bản tham&nbsp;chiếu.</p>
+                  <p style="font-size: 13.8px;">Đảm bảo đủ 1.005&nbsp;node, rank sum ≈&nbsp;1 và khớp Top&nbsp;5 với bản tham&nbsp;chiếu.</p>
                 </div>
               </div>
             </div>
@@ -247,7 +247,7 @@
 
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:45]
-- Mở đầu bằng câu hỏi: “Cùng một đồ thị, ba cách triển khai mất bao lâu?”.
+- Mở đầu bằng câu hỏi: “Cùng một graph, ba cách triển khai mất bao lâu?”.
 - Dữ liệu thật Stanford SNAP email-Eu-core gồm 1.005 node, 25.571 directed edges và 137 dead node (chiếm 13,6%, điển hình là node 78 có out=0). Node 160 có out-degree lớn nhất là 334.
         </aside>
       </section>
@@ -278,7 +278,7 @@
                   </span>
                 </div>
                 <div class="eq-callouts">
-                  <span class="eq-tag" style="background:var(--python-bg);color:var(--python);">Nhảy ngẫu nhiên 15%</span>
+                  <span class="eq-tag" style="background:var(--python-bg);color:var(--python);">Teleportation 15%</span>
                   <span class="eq-tag" style="background:var(--amber-bg);color:var(--amber-fg);">Hoàn trả 137 dead node</span>
                   <span class="eq-tag" style="background:var(--ok-bg);color:var(--ok);">Truyền theo edge 85%</span>
                 </div>
@@ -303,7 +303,7 @@
                       <h3 style="font-size: 15.5px;">Random Surfer (d = 0,85)</h3>
                       <span class="code-chip">0,15 / 1.005</span>
                     </div>
-                    <p style="font-size: 14.2px;">85% đi theo edge email, 15% nhảy ngẫu nhiên tránh bẫy vòng&nbsp;kín.</p>
+                    <p style="font-size: 14.2px;">85% đi theo edge email, 15% teleportation tránh spider&nbsp;trap.</p>
                   </div>
                 </div>
 
@@ -323,11 +323,11 @@
             <div class="stage-3d" id="scene-pr-sim">
               <div class="hud-bar top">
                 <span class="hud-tag">Mô phỏng dòng chảy PageRank (3D)</span>
-                <span class="hud-tag" id="sim-iter-badge" style="color: #4ade80;">Vòng t = 0 · PR₀ = 1/N</span>
+                <span class="hud-tag" id="sim-iter-badge" style="color: #4ade80;">Iter t = 0 · PR₀ = 1/N</span>
               </div>
               <div class="hud-bar bot">
                 <div style="display: flex; gap: 6px; pointer-events: auto;">
-                  <button class="hud-btn primary" id="btn-sim-step">Chạy 1 vòng</button>
+                  <button class="hud-btn primary" id="btn-sim-step">Chạy 1 iteration</button>
                   <button class="hud-btn" id="btn-sim-dangling">Phát sóng dead node</button>
                   <button class="hud-btn" id="btn-sim-reset">Đặt lại</button>
                 </div>
@@ -340,7 +340,7 @@
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:50]
 - PageRank không đếm số in-edge thuần túy mà truyền uy tín có trọng số: nhận email từ node uy tín gửi chọn lọc giá trị hơn node gửi đại trà.
-- Hệ số suy giảm d = 0,85 tránh bẫy vòng kín; thành phần d·D_t/N hoàn trả điểm của 137 dead node để tổng xác suất luôn bằng 1.
+- Damping factor d = 0,85 tránh spider trap; thành phần d·D_t/N hoàn trả điểm của 137 dead node để tổng xác suất luôn bằng 1.
         </aside>
       </section>
 
@@ -352,10 +352,10 @@
         <div class="hd">
           <div class="hd-left">
             <span class="kicker">Phần 1 · Minh họa số liệu</span>
-            <h2 class="title">Tính tay từng vòng trên <span class="mono" style="font-size: 26px;">small_graph.txt</span></h2>
+            <h2 class="title">Tính tay từng iteration trên <span class="mono" style="font-size: 26px;">small_graph.txt</span></h2>
           </div>
           <div class="hd-right">
-            <span class="pill pill-py" id="wk-label">Vòng 0 · Khởi tạo đồng đều (1/5)</span>
+            <span class="pill pill-py" id="wk-label">Iter 0 · Uniform init (1/5)</span>
           </div>
         </div>
 
@@ -404,7 +404,7 @@
                 <circle id="sg-c-E" cx="352" cy="74" r="24" fill="#fffaeb" stroke="#d97706" stroke-width="2.5" stroke-dasharray="4 3"/>
                 <text x="352" y="71" text-anchor="middle" font-size="13" font-weight="800" fill="#92400e">E</text>
                 <text id="sg-v-E" x="352" y="85" text-anchor="middle" font-family="Consolas,monospace" font-size="10" font-weight="700" fill="#92400e">0,200</text>
-                <text x="352" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">cô lập (-)</text>
+                <text x="352" y="114" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">isolated (-)</text>
               </svg>
 
               <div class="mono" style="font-size: 11px; color: var(--ink-2); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 7px; padding: 6px 10px; margin-top: 8px; text-align: center;">
@@ -418,9 +418,9 @@
                   <tr>
                     <th>Node</th>
                     <th>Out-edges</th>
-                    <th style="text-align: right;">Vòng 0</th>
-                    <th style="text-align: right;">Vòng 1</th>
-                    <th style="text-align: right;">Vòng 2</th>
+                    <th style="text-align: right;">Iter 0</th>
+                    <th style="text-align: right;">Iter 1</th>
+                    <th style="text-align: right;">Iter 2</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -454,7 +454,7 @@
                   </tr>
                   <tr>
                     <td><strong class="mono">E</strong></td>
-                    <td class="mono" style="color: var(--amber-fg);">- (cô lập)</td>
+                    <td class="mono" style="color: var(--amber-fg);">- (isolated)</td>
                     <td class="num" data-wk-col="0">0,200000</td>
                     <td class="num" data-wk-col="1">0,098000</td>
                     <td class="num" data-wk-col="2">0,077770</td>
@@ -470,7 +470,7 @@
 
               <div class="g2" style="flex: 1;">
                 <div class="panel accent-py" style="justify-content: center; padding: 12px 14px;">
-                  <div class="kicker" style="font-size:10px;">Công thức vòng hiện tại</div>
+                  <div class="kicker" style="font-size:10px;">Công thức iteration hiện tại</div>
                   <div class="mono" id="wk-formula" style="font-size: 11.4px; font-weight: 700; color: var(--python); white-space: pre-line; line-height: 1.52;"></div>
                 </div>
                 <div class="panel accent-hdfs" style="justify-content: center; padding: 12px 14px;">
@@ -484,9 +484,9 @@
 
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:55]
-- Phép tính tay trên đúng đồ thị mẫu `small_graph.txt` (5 node, D và E là dead node).
-- [Bấm 1 — Vòng 1] D₀ = 0,40 nên nền base₁ = 0,098; C tăng vọt lên 0,353; E giảm còn 0,098.
-- [Bấm 2 — Vòng 2] A và D nhận uy tín cao từ C nên bật lên 0,227795, C giữ #1 (0,311095) và tổng luôn đúng 1,000000.
+- Phép tính tay trên đúng sample graph `small_graph.txt` (5 node, D và E là dead node).
+- [Bấm 1 — Iter 1] D₀ = 0,40 nên nền base₁ = 0,098; C tăng vọt lên 0,353; E giảm còn 0,098.
+- [Bấm 2 — Iter 2] A và D nhận uy tín cao từ C nên bật lên 0,227795, C giữ #1 (0,311095) và tổng luôn đúng 1,000000.
         </aside>
       </section>
 
@@ -499,7 +499,7 @@
         <div class="hd">
           <div class="hd-left">
             <span class="kicker">Phần 1 · Thuật toán phân tán</span>
-            <h2 class="title">Một vòng PageRank trên MapReduce</h2>
+            <h2 class="title">Một iteration PageRank trên MapReduce</h2>
           </div>
           <div class="hd-right">
             <span class="pill pill-py"><img src="assets/logos/python.svg" alt="Python" class="logo sm" /> Python</span>
@@ -524,7 +524,7 @@
               <path id="wire-shuf-red"   d="M 730 108 L 802 108" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#ar-g)"/>
               <path id="wire-red-out"    d="M 994 108 L 1034 108" fill="none" stroke="#0f766e" stroke-width="2" marker-end="url(#ar-t)"/>
               <path id="wire-dang-loop"  d="M 898 188 L 898 222 L 366 222 L 366 190" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar-a)"/>
-              <text x="630" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b54708">Vòng phản hồi DanglingMass (137 dead node) truyền sang vòng lặp kế tiếp</text>
+              <text x="630" y="240" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b54708">Feedback loop DanglingMass (137 dead node) truyền sang iteration kế tiếp</text>
 
               <!-- HDFS Input -->
               <rect x="10" y="40" width="158" height="136" rx="10" fill="#ffffff" stroke="#d0d5dd" stroke-width="1.5"/>
@@ -553,7 +553,7 @@
                 <text x="641" y="92" text-anchor="middle" font-family="Consolas,monospace" font-size="10.8" font-weight="700" fill="#334155">hash(node) % 2</text>
                 <rect x="570" y="108" width="142" height="24" rx="5" fill="#f1f5f9" stroke="#cbd5e1"/>
                 <text x="641" y="124" text-anchor="middle" font-family="Consolas,monospace" font-size="10.5" fill="#475569">0 Failed Shuffles</text>
-                <text x="641" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#334155">~860 KB / vòng</text>
+                <text x="641" y="162" text-anchor="middle" font-family="Consolas,monospace" font-size="11.5" font-weight="800" fill="#334155">~860 KB / iter</text>
               </g>
 
               <!-- 3. Reducers -->
@@ -608,7 +608,7 @@
 
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:45]
-- Bấm phím → (hoặc bấm trực tiếp lên từng khối SVG) qua 4 pha: Map phát cấu trúc S và chia hạng C (26.576 bản ghi/vòng); Shuffle gom về 2 reducer (~860 KB); Reduce cập nhật điểm mới; bước 4 gom tổng 137 dead node là điểm khác biệt giữa 2 job (Python/Java) và 4 job (Pig).
+- Bấm phím → (hoặc bấm trực tiếp lên từng khối SVG) qua 4 pha: Map phát cấu trúc S và chia hạng C (26.576 records/iter); Shuffle gom về 2 reducer (~860 KB); Reduce cập nhật điểm mới; bước 4 gom tổng 137 dead node là điểm khác biệt giữa 2 job (Python/Java) và 4 job (Pig).
         </aside>
       </section>
 
@@ -657,14 +657,14 @@
             <div style="display: flex; flex-direction: column; gap: 11px;">
               <div class="panel" style="padding: 13px 15px;">
                 <div style="display: flex; align-items: center; justify-content: space-between;">
-                  <span style="font-size: 14px; font-weight: 800;">Kế hoạch job YARN (2&nbsp;vòng)</span>
+                  <span style="font-size: 14px; font-weight: 800;">Kế hoạch job YARN (2&nbsp;iterations)</span>
                   <span class="pill pill-py" id="vsc-badge"></span>
                 </div>
                 <div id="vsc-dag"></div>
               </div>
 
               <div class="dag-stat-strip">
-                <div class="dag-stat"><strong id="ds-loc">44 dòng</strong><span>Mã nguồn</span></div>
+                <div class="dag-stat"><strong id="ds-loc">44 LOC</strong><span>Mã nguồn</span></div>
                 <div class="dag-stat"><strong id="ds-dm">Counter</strong><span>Gom Dangling</span></div>
                 <div class="dag-stat"><strong id="ds-jobs">2 job</strong><span>Tổng YARN</span></div>
               </div>
@@ -680,7 +680,7 @@
         <aside class="notes">
 [Phần 1 — Nguyễn Thanh Bình | 0:55]
 - Đặt slide này trước phần Demo để hiểu trước vì sao khi chạy YARN sẽ xuất hiện 2 job cho Python, 2 job cho Java và 4 job cho Apache Pig.
-- Python (44 dòng) và Java (90 dòng) gom `DanglingMass` qua Counter trong 1 job/vòng; Pig (21 dòng) dùng `GROUP dangling ALL` nên buộc sinh 2 job nối tiếp mỗi vòng.
+- Python (44 LOC) và Java (90 LOC) gom `DanglingMass` qua Counter trong 1 job/iter; Pig (21 LOC) dùng `GROUP dangling ALL` nên buộc sinh 2 job nối tiếp mỗi iteration.
         </aside>
       </section>
 
@@ -821,7 +821,7 @@
               <div class="hdfs-ui-grid">
                 <div class="hui-stat"><div class="hui-v">192.698 B</div><div class="hui-k">Dung lượng&nbsp;tệp</div></div>
                 <div class="hui-stat"><div class="hui-v">1 Block</div><div class="hui-k">blk_1073741825</div></div>
-                <div class="hui-stat"><div class="hui-v" style="color: var(--hdfs);">2 Live</div><div class="hui-k">DataNodes sống</div></div>
+                <div class="hui-stat"><div class="hui-v" style="color: var(--hdfs);">2 Live</div><div class="hui-k">Live DataNodes</div></div>
               </div>
 
               <div style="padding: 2px 14px 4px 14px; display: flex; align-items: center; justify-content: space-between;">
@@ -872,7 +872,7 @@
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 0:50]
 - Lưu ý rõ ngay đầu demo: toàn bộ phần terminal và giao diện HDFS/YARN phát lại nguyên trạng lượt chạy đã hoàn tất `email-eu-core-bench01`.
-- [Bấm 1] Gõ `hdfs dfs -ls` tại `PS E:\PageRank-BigData>` → xác nhận tệp 192.698 byte, nhân bản 2.
+- [Bấm 1] Gõ `hdfs dfs -ls` tại `PS E:\PageRank-BigData>` → xác nhận tệp 192.698 byte, replication factor = 2.
 - [Bấm 2] Gõ `hdfs fsck` → xác nhận 1 block duy nhất với `Live_repl=2` trên cả `datanode1` và `datanode2`.
         </aside>
       </section>
@@ -957,7 +957,7 @@
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 0:50]
 - Đặt 4 cột cạnh nhau giúp khán giả thấy ngay sự tiến hóa của cùng 3 node thật (`0`, dead node `78` có `-`, và Hub `160`) mà không lộ trước số giây benchmark ở bước sau.
-- Cột 3 là dữ liệu trung gian Map → Shuffle (nhãn `S` và `C`), còn cột 4 giữ đúng định dạng 3 cột TSV giống `initial.tsv` để vòng lặp tiếp theo đọc trực tiếp.
+- Cột 3 là dữ liệu trung gian Map → Shuffle (nhãn `S` và `C`), còn cột 4 giữ đúng định dạng 3 cột TSV giống `initial.tsv` để iteration tiếp theo đọc trực tiếp.
         </aside>
       </section>
 
@@ -1081,8 +1081,8 @@
 
         <aside class="notes">
 [Phần 2 — Hà Quốc Việt | 1:15]
-- [Bấm 1] Gõ lệnh `.\benchmark.ps1` → Python vòng 1 đổ từng mốc log thật (`map 0% → 50% → 100% → reduce 100%`) đồng bộ trực tiếp với thanh tiến trình YARN và RAM 2 NodeManager.
-- [Bấm 2] Python xong vòng 2 → 86,9 giây.
+- [Bấm 1] Gõ lệnh `.\benchmark.ps1` → Python iter 1 đổ từng mốc log thật (`map 0% → 50% → 100% → reduce 100%`) đồng bộ trực tiếp với thanh tiến trình YARN và RAM 2 NodeManager.
+- [Bấm 2] Python xong iter 2 → 86,9 giây.
 - [Bấm 3] Java chạy 2 job (`_0003`, `_0004`, mỗi job 23s) → 59,0 giây (nhanh nhất).
 - [Bấm 4] Apache Pig chạy 4 job nối tiếp (`_0005→_0006` và `_0007→_0008`) → 135,6 giây, lưu tệp `timings.csv`.
         </aside>
@@ -1096,7 +1096,7 @@
         <div class="hd">
           <div class="hd-left">
             <span class="kicker">Phần 2 · Demo thực tế · Bước 4</span>
-            <h2 class="title">Kết quả thời gian chạy 2&nbsp;vòng</h2>
+            <h2 class="title">Kết quả thời gian chạy 2&nbsp;iterations</h2>
           </div>
           <div class="hd-right">
             <span class="replay-pill">Tái hiện từ lượt chạy đã&nbsp;ghi</span>
@@ -1119,7 +1119,7 @@
 
           <div class="chart-surface" id="res-chart-box" style="flex: 1; justify-content: center; opacity: 0; transition: opacity 0.3s ease;">
             <div style="display: flex; align-items: baseline; justify-content: space-between;">
-              <h3 style="font-size: 18px;">Thời gian 2 vòng trên YARN (<span class="mono">MapReduceSeconds</span>)</h3>
+              <h3 style="font-size: 18px;">Thời gian 2 iterations trên YARN (<span class="mono">MapReduceSeconds</span>)</h3>
               <span style="font-size: 12.2px; color: var(--ink-3); font-weight: 600;">Đơn vị: giây · Bắt đầu từ&nbsp;0</span>
             </div>
 
@@ -1169,7 +1169,7 @@
             <div class="chart-foot-strip">
               <div class="cfs-item"><span>Nhanh nhất (YARN)</span><strong style="color:var(--java);">Java 59,0 s</strong></div>
               <div class="cfs-item"><span>Tổng lệnh client</span><strong>75,3–147,5 s</strong></div>
-              <div class="cfs-item"><span>Cấu hình chung</span><strong>2 vòng · d=0,85 · 2R</strong></div>
+              <div class="cfs-item"><span>Cấu hình chung</span><strong>2 iterations · d=0,85 · 2R</strong></div>
             </div>
           </div>
         </div>
@@ -1204,7 +1204,7 @@
               <div class="bar-row">
                 <div class="bar-id">
                   <img src="assets/logos/java.svg" alt="Java" class="logo" />
-                  <div><div class="bar-name">Java MapReduce</div><div class="bar-sub">Gồm biên dịch JAR + nạp đồ&nbsp;thị</div></div>
+                  <div><div class="bar-name">Java MapReduce</div><div class="bar-sub">Gồm build JAR + nạp&nbsp;graph</div></div>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill java" data-w="36.88%" style="width: 0%; border-radius: 0;">59,0</div>
@@ -1216,7 +1216,7 @@
               <div class="bar-row">
                 <div class="bar-id">
                   <img src="assets/logos/python.svg" alt="Python" class="logo" />
-                  <div><div class="bar-name">Python Streaming</div><div class="bar-sub">Không biên dịch · nạp danh sách&nbsp;kề</div></div>
+                  <div><div class="bar-name">Python Streaming</div><div class="bar-sub">Không build · nạp adjacency&nbsp;list</div></div>
                 </div>
                 <div class="bar-track">
                   <div class="bar-fill python" data-w="54.31%" style="width: 0%; border-radius: 0;">86,9</div>
@@ -1249,7 +1249,7 @@
               <div>
                 <span class="pill pill-java">Java · 2 job</span>
                 <div class="metric-val" style="color:var(--java);margin-top:8px;">3,4–8,6 s</div>
-                <div class="metric-lbl">Thời gian Map mỗi vòng</div>
+                <div class="metric-lbl">Map time mỗi iteration</div>
               </div>
               <div class="mini-meter"><div class="mini-meter-fill" style="width:32%;background:var(--java);"></div></div>
               <p style="font-size: 13.8px;">Reduce chỉ mất <strong>~10&nbsp;s</strong>; phần lớn tổng thời gian nằm ở cấp phát container&nbsp;YARN.</p>
@@ -1259,7 +1259,7 @@
               <div>
                 <span class="pill pill-py">Python · 2 job</span>
                 <div class="metric-val" style="color:var(--python);margin-top:8px;">16–21 s</div>
-                <div class="metric-lbl">Thời gian Map mỗi vòng</div>
+                <div class="metric-lbl">Map time mỗi iteration</div>
               </div>
               <div class="mini-meter"><div class="mini-meter-fill" style="width:72%;background:var(--python);"></div></div>
               <p style="font-size: 13.8px;">Reduce <strong>11–18&nbsp;s</strong> (~2× Java) do gọi Python ngoài JVM qua <span class="code-chip">stdin/stdout</span>.</p>
@@ -1280,7 +1280,7 @@
         <aside class="notes">
 [Phần 3 — Nguyễn Huy Quang | 1:00]
 - So sánh thêm `ClientSeconds`: Java 75,3s (+16,3s gồm biên dịch JAR), Python 100,0s (+13,1s), Pig 147,5s (+11,9s).
-- Trên dữ liệu 192 KB, thời gian tính toán thuần rất nhỏ — chính chi phí dựng container và 4 job ở Pig quyết định tốc độ tổng.
+- Trên dữ liệu 192 KB, thời gian tính toán thuần rất nhỏ — chính startup overhead container và 4 job ở Pig quyết định tốc độ tổng.
         </aside>
       </section>
 
@@ -1289,7 +1289,7 @@
         <div class="hd">
           <div class="hd-left">
             <span class="kicker">Phần 3 · Kiểm chứng độ chính xác</span>
-            <h2 class="title">Kiểm chứng thứ hạng Top 5 sau 2&nbsp;vòng</h2>
+            <h2 class="title">Kiểm chứng thứ hạng Top 5 sau 2&nbsp;iterations</h2>
           </div>
           <div class="hd-right">
             <span class="pill pill-ok">verify_benchmark.py · PASS 3/3</span>
@@ -1300,15 +1300,15 @@
           <div class="g-55-45" style="flex: 1; align-items: stretch;">
             <div class="panel" style="padding: 0; overflow: hidden; gap: 0;">
               <div style="background:var(--canvas);padding:10px 14px;border-bottom:1px solid var(--hairline);display:flex;justify-content:space-between;align-items:center;">
-                <strong style="font-size:13.5px;color:var(--ink);">Top 5 node cao nhất sau 2 vòng</strong>
+                <strong style="font-size:13.5px;color:var(--ink);">Top 5 node cao nhất sau 2 iterations</strong>
                 <span class="mono" style="font-size:11px;color:var(--ink-3);">verification.json</span>
               </div>
               <table class="tbl" style="border:none;border-radius:0;">
                 <thead>
                   <tr>
                     <th style="width: 14%;">Hạng</th>
-                    <th style="width: 18%;">Mã node</th>
-                    <th style="text-align: right; width: 32%;">Điểm PageRank</th>
+                    <th style="width: 18%;">Node ID</th>
+                    <th style="text-align: right; width: 32%;">PageRank score</th>
                     <th style="width: 36%;">Tỷ lệ tương đối</th>
                   </tr>
                 </thead>
@@ -1352,11 +1352,11 @@
               <div class="panel accent-ok" style="flex: 1; justify-content: center;">
                 <div class="metric-val" style="color: var(--ok);">1.005 / 1.005</div>
                 <div class="metric-lbl">Node được ghi đầy đủ ra&nbsp;HDFS</div>
-                <p style="font-size: 13.5px;">Không rơi rớt node cô lập hay 137 dead node trên cả 3&nbsp;phiên&nbsp;bản.</p>
+                <p style="font-size: 13.5px;">Không rơi rớt isolated node hay 137 dead node trên cả 3&nbsp;phiên&nbsp;bản.</p>
               </div>
               <div class="panel accent-py" style="flex: 1; justify-content: center;">
                 <div class="metric-val" style="color: var(--python);">≈ 1,000000</div>
-                <div class="metric-lbl">Tổng điểm PageRank bảo&nbsp;toàn</div>
+                <div class="metric-lbl">Rank sum bảo&nbsp;toàn</div>
                 <div class="err-list">
                   <div class="err-row"><span>Python / Java</span><strong>1,0000000000000029</strong></div>
                   <div class="err-row"><span>Apache Pig</span><strong>1,0000000000000000</strong></div>
@@ -1364,7 +1364,7 @@
               </div>
               <div class="panel accent-hdfs" style="flex: 1; justify-content: center;">
                 <div class="metric-val" style="color: var(--hdfs);">&lt; 6 × 10⁻¹⁸</div>
-                <div class="metric-lbl">Sai số tuyệt đối lớn&nbsp;nhất</div>
+                <div class="metric-lbl">Max absolute&nbsp;error</div>
                 <div class="err-list">
                   <div class="err-row"><span>Python</span><strong>4,77e-18</strong></div>
                   <div class="err-row"><span>Java</span><strong>5,20e-18</strong></div>
@@ -1378,7 +1378,7 @@
         <aside class="notes">
 [Phần 3 — Nguyễn Huy Quang | 0:45]
 - Top 5 dẫn đầu: 160 (0,006817), 62 (0,005323), 86 (0,005315), 5 (0,005193), 107 (0,004994).
-- Đủ 1.005 node, tổng điểm xấp xỉ 1; sai số tối đa trong `verification.json`: Python 4,77e-18, Java 5,20e-18, Pig 3,47e-18.
+- Đủ 1.005 node, rank sum xấp xỉ 1; sai số tối đa trong `verification.json`: Python 4,77e-18, Java 5,20e-18, Pig 3,47e-18.
 - Liên hệ Phần 1: node 160 đứng #1 không chỉ do mật độ email cao mà còn do kết nối với nhiều node có điểm uy tín lớn.
         </aside>
       </section>
@@ -1410,7 +1410,7 @@
                 <img src="assets/logos/python.svg" alt="Python" class="logo lg" />
                 <div>
                   <div class="verdict-title">Cân bằng tốt nhất</div>
-                  <div class="verdict-val" style="color:var(--python);">Python · 44 dòng</div>
+                  <div class="verdict-val" style="color:var(--python);">Python · 44 LOC</div>
                 </div>
               </div>
               <span class="pill pill-py">2 job</span>
@@ -1421,7 +1421,7 @@
                 <span class="logo-pig-wrap"><img src="assets/logos/apache.svg" alt="Apache Pig" /></span>
                 <div>
                   <div class="verdict-title">Ngắn gọn nhất</div>
-                  <div class="verdict-val" style="color:var(--pig);">Pig · 21 dòng</div>
+                  <div class="verdict-val" style="color:var(--pig);">Pig · 21 LOC</div>
                 </div>
               </div>
               <span class="pill pill-pig">4 job</span>
@@ -1439,7 +1439,7 @@
             </thead>
             <tbody>
               <tr>
-                <td class="crit">Thời gian 2 vòng (YARN)</td>
+                <td class="crit">Thời gian 2 iterations (YARN)</td>
                 <td><strong style="color:var(--python);">86,9 giây</strong> (1,47×)</td>
                 <td><strong style="color:var(--java);">59,0 giây · Nhanh nhất</strong></td>
                 <td><strong style="color:var(--pig);">135,6 giây</strong> (2,30×)</td>
@@ -1451,16 +1451,16 @@
                 <td>147,5 giây</td>
               </tr>
               <tr>
-                <td class="crit">Số job YARN (2&nbsp;vòng)</td>
-                <td>2 job (1 job / vòng)</td>
-                <td>2 job (1 job / vòng)</td>
-                <td><strong>4 job</strong> (2 job / vòng)</td>
+                <td class="crit">Số job YARN (2&nbsp;iterations)</td>
+                <td>2 job (1 job / iter)</td>
+                <td>2 job (1 job / iter)</td>
+                <td><strong>4 job</strong> (2 job / iter)</td>
               </tr>
               <tr>
                 <td class="crit">Độ dài mã nguồn</td>
-                <td>44 dòng</td>
-                <td>90 dòng</td>
-                <td><strong>21 dòng · Ngắn nhất</strong></td>
+                <td>44 LOC</td>
+                <td>90 LOC</td>
+                <td><strong>21 LOC · Ngắn nhất</strong></td>
               </tr>
               <tr>
                 <td class="crit">Gom DanglingMass</td>
@@ -1505,21 +1505,21 @@
               <span class="pill pill-java" style="align-self: flex-start;">01 · Nhanh nhất</span>
               <div class="metric-val" style="color:var(--java);font-size:32px;">59,0 s</div>
               <h3 style="font-size: 16px;">Java MapReduce</h3>
-              <p style="font-size: 14px;">Nhanh hơn Python <strong>1,47×</strong> và Pig <strong>2,30×</strong>, khớp tuyệt đối Top&nbsp;5 và tổng&nbsp;điểm.</p>
+              <p style="font-size: 14px;">Nhanh hơn Python <strong>1,47×</strong> và Pig <strong>2,30×</strong>, khớp tuyệt đối Top&nbsp;5 và rank&nbsp;sum.</p>
             </div>
 
             <div class="panel accent-py">
               <span class="pill pill-py" style="align-self: flex-start;">02 · Bài học cốt lõi</span>
               <div class="metric-val" style="color:var(--python);font-size:32px;">2 vs 4 job</div>
               <h3 style="font-size: 16px;">Số job &amp; khởi&nbsp;động</h3>
-              <p style="font-size: 14px;">Trên đồ thị 192&nbsp;KB, chi phí dựng container chi phối mạnh hơn tính toán&nbsp;thuần.</p>
+              <p style="font-size: 14px;">Trên graph 192&nbsp;KB, startup overhead container chi phối mạnh hơn tính toán&nbsp;thuần.</p>
             </div>
 
             <div class="panel accent-pig">
               <span class="pill pill-pig" style="align-self: flex-start;">03 · Phép thử tiếp theo</span>
               <div class="metric-val" style="color:var(--pig);font-size:32px;">N lượt đo</div>
               <h3 style="font-size: 16px;">Lặp &amp; đảo thứ&nbsp;tự</h3>
-              <p style="font-size: 14px;">Chạy lặp nhiều lượt, luân phiên thứ tự công cụ và thử đồ thị lớn&nbsp;hơn.</p>
+              <p style="font-size: 14px;">Chạy lặp nhiều lượt, luân phiên thứ tự công cụ và thử graph lớn&nbsp;hơn.</p>
             </div>
           </div>
 
