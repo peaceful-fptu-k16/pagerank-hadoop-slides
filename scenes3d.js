@@ -82,7 +82,7 @@ window.PageRank3D = (function () {
       { id: 'C',       pos: new THREE.Vector3(2.35, 1.15, -0.5), rank: 1 / 6, color: 0x38bdf8, out: [0, 4] },
       { id: 'D',       pos: new THREE.Vector3(-1.8, -1.0, -1.1), rank: 1 / 6, color: 0x14b8a6, out: [0, 5] },
       { id: 'E',       pos: new THREE.Vector3(1.95, -0.95, 1.2), rank: 1 / 6, color: 0x14b8a6, out: [0, 5] },
-      { id: 'Nút cụt', pos: new THREE.Vector3(0, -1.65, 1.9),    rank: 1 / 6, color: 0xf59e0b, out: [], dangling: true }
+      { id: 'Dead node', pos: new THREE.Vector3(0, -1.65, 1.9),    rank: 1 / 6, color: 0xf59e0b, out: [], dangling: true }
     ];
 
     const spheres = [];

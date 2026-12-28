@@ -211,7 +211,7 @@
     {
       label: 'Vòng 0 · Khởi tạo đồng đều (1/5)',
       formula: 'PR₀(v) = 1/5 = 0,200000\nD₀ = PR₀(D) + PR₀(E) = 0,400000',
-      note: 'Nút D và E không có cạnh ra (-). Nếu bỏ qua D₀, tổng điểm ở vòng 1 sẽ bị hụt mất 0,34.',
+      note: 'Node D và E không có cạnh ra (-). Nếu bỏ qua D₀, tổng điểm ở vòng 1 sẽ bị hụt mất 0,34.',
       scores: { A: '0,200', B: '0,200', C: '0,200', D: '0,200', E: '0,200' },
       radii:  { A: 24, B: 24, C: 24, D: 24, E: 24 }
     },
@@ -258,13 +258,13 @@
   const MR_STAGES = {
     map: {
       title: '1. Map — Phát cấu trúc (S) & chia điểm theo bậc ra (C)',
-      desc: 'Đọc 1.005 dòng trạng thái; mỗi nút phát 1 bản ghi cấu trúc S và k bản ghi đóng góp C = rank / k tới nút đích.',
+      desc: 'Đọc 1.005 dòng trạng thái; mỗi node phát 1 bản ghi cấu trúc S và k bản ghi đóng góp C = rank / k tới node đích.',
       code: 'Input : 160\t0.000995\t2,3,4,8,10,... (334 cạnh ra)\nEmit S: (160, "S\t2,3,4,8,10,...")\nEmit C: (2,   "C\t0.000002979")  → 26.576 rec/vòng'
     },
     shuffle: {
       title: '2. Shuffle & Sort — Gom toàn bộ thông điệp về 2 Reducer',
-      desc: 'Phân hoạch theo khóa node (hash % 2) để cấu trúc S và đóng góp C của cùng một nút hội tụ tại đúng 1 reducer.',
-      code: 'Reducer 0 ← nhóm nút chẵn (0, 2, 62, 86, 160...)\nReducer 1 ← nhóm nút lẻ   (5, 78, 107...)\nShuffle: 852–878 KB/vòng · 0 Failed Shuffles'
+      desc: 'Phân hoạch theo khóa node (hash % 2) để cấu trúc S và đóng góp C của cùng một node hội tụ tại đúng 1 reducer.',
+      code: 'Reducer 0 ← nhóm node chẵn (0, 2, 62, 86, 160...)\nReducer 1 ← nhóm node lẻ   (5, 78, 107...)\nShuffle: 852–878 KB/vòng · 0 Failed Shuffles'
     },
     reduce: {
       title: '3. Reduce — Cộng đóng góp đến & ghi trạng thái vòng mới',
@@ -273,7 +273,7 @@
     },
     dangling: {
       title: '4. Gom DanglingMass — Nguyên nhân tách 2 job và 4 job',
-      desc: '137 nút cụt (như nút 78 có "-") không phát cạnh ra. Python & Java gom bằng Counter; Pig tách thêm 1 job GROUP ALL.',
+      desc: '137 dead node (như node 78 có "-") không phát cạnh ra. Python & Java gom bằng Counter; Pig tách thêm 1 job GROUP ALL.',
       code: 'Python / Java : Counter DanglingMass = 49243258051972\nApache Pig    : GROUP dangling ALL (1 reducer riêng)'
     }
   };
@@ -365,7 +365,7 @@
 </svg>`,
       points: [
         'Chạy tiến trình Python ngoài JVM, trao đổi qua <span class="code-chip">stdin/stdout</span>.',
-        'Gom nút cụt bằng Hadoop Counter (<span class="code-chip">stderr</span>) nên chỉ cần <strong>1&nbsp;job/vòng</strong>.',
+        'Gom dead node bằng Hadoop Counter (<span class="code-chip">stderr</span>) nên chỉ cần <strong>1&nbsp;job/vòng</strong>.',
         'Đánh đổi: tốn chi phí khởi tạo subprocess và tuần tự hóa&nbsp;text.'
       ]
     },
@@ -411,7 +411,7 @@
 </svg>`,
       points: [
         'Chạy native trong JVM container, không mở tiến trình phụ bên&nbsp;ngoài.',
-        'Dùng <span class="code-chip">context.getCounter()</span> gom nút cụt trong cùng <strong>1&nbsp;job/vòng</strong>.',
+        'Dùng <span class="code-chip">context.getCounter()</span> gom dead node trong cùng <strong>1&nbsp;job/vòng</strong>.',
         'Kiểm soát tài nguyên sát nhất, đánh đổi bằng mã nguồn dài hơn (90&nbsp;dòng).'
       ]
     },
@@ -600,7 +600,7 @@
   /* ==================== SLIDE 9: 4-COLUMN DATA EVOLUTION ==================== */
   const EVO_NOTES = [
     'Lệnh nạp: hdfs dfs -put /work/dataset/email-Eu-core.txt /data/pagerank/snap/  →  Lưu nguyên gốc 25.571 cặp cạnh "u v" cách nhau dấu cách.',
-    'Tiền xử lý: run.py initialize()  →  Gộp danh sách kề 3 cột Tab (node · 1/1005 · links), gán "-" cho 137 nút cụt như nút 78.',
+    'Tiền xử lý: run.py initialize()  →  Gộp danh sách kề 3 cột Tab (node · 1/1005 · links), gán "-" cho 137 dead node như node 78.',
     'Trong MapReduce (Vòng 1 & 2): Mapper phát cấu trúc S và đóng góp C = rank / out(u); Shuffle gom theo khóa node về 2 Reducer, kèm Counter DanglingMass.',
     'Đầu ra HDFS: .../iter-002/part-00000 & part-00001  →  Giữ đúng chuẩn 3 cột TSV với điểm mới để sẵn sàng lặp tiếp hoặc kiểm chứng.'
   ];
